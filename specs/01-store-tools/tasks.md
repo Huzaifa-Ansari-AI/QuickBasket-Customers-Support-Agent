@@ -1,13 +1,13 @@
 # Tasks: Milestone M1 — Store Tools and Privacy
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M1-T01 — Write Store and Privacy Test Suite (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: R1–R18
 Dependencies: M0-T05
 
@@ -28,7 +28,7 @@ Done When:
 
 ## Task M1-T02 — Implement `mask_pii` in `copilot/safety.py`
 
-Status: TODO
+Status: DONE
 Requirements: R3, R4, R5
 Dependencies: M1-T01
 
@@ -48,7 +48,7 @@ All PII masking tests in `tests/test_store.py` pass.
 
 ## Task M1-T03 — Implement `normalize_order_id`, `Store` Lookup, and Product Search
 
-Status: TODO
+Status: DONE
 Requirements: R1–R4, R6, R18
 Dependencies: M1-T02
 
@@ -69,7 +69,7 @@ Order and product lookup tests pass.
 
 ## Task M1-T04 — Implement Refunds and Tickets in `copilot/store.py`
 
-Status: TODO
+Status: DONE
 Requirements: R7–R18, G10
 Dependencies: M1-T03
 
@@ -90,7 +90,7 @@ Done When:
 
 ## Task M1-T05 — Manual Verification, Documentation Update & Git Merge
 
-Status: TODO
+Status: DONE
 Requirements: R1–R18
 Dependencies: M1-T04
 

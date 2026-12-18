@@ -16,6 +16,7 @@ from copilot.agent import _extract_text, build_agent
 from copilot.config import get_model
 from copilot.logs import log_event, summarize_logs
 from copilot.store import Store
+from copilot.triage import triage_message
 
 DEFAULT_LOG_PATH = Path("logs/copilot.jsonl")
 
@@ -181,13 +182,33 @@ def build_parser() -> argparse.ArgumentParser:
     logs_parser.add_argument("--last", type=int, default=None, help="Show last N log lines")
     logs_parser.add_argument("--log-path", default=str(DEFAULT_LOG_PATH), help="Path to JSONL log file")
 
+    triage_parser = subparsers.add_parser("triage", help="Triage a single customer message")
+    triage_parser.add_argument("message", help="Customer message to triage")
+
     return parser
+
+
+def _run_triage(message: str) -> int:
+    """Classify one customer message and print structured JSON output (R19)."""
+    try:
+        model = get_model()
+    except ValueError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 1
+
+    result = triage_message(message, model)
+    print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "triage":
+        return _run_triage(args.message)
+
     log_path = Path(args.log_path)
 
     if args.command == "chat":

@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 class FakeChatModel(BaseChatModel):
     """Scripted offline chat model supporting tool calls and structured output."""
 
-    responses: list[AIMessage | str | BaseModel | dict[str, Any]] = Field(default_factory=list)
+    responses: list[Any] = Field(default_factory=list)
     received_messages: list[list[BaseMessage]] = Field(default_factory=list)
     call_index: int = 0
 

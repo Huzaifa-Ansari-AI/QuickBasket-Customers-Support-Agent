@@ -2,7 +2,7 @@
 
 - Milestone: M4 (`04-triage`)
 - Branch: `bonus/triage`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Implement structured-output ticket triage (`TicketTriage`) that classifies a customer message into category, priority, language, normalized order ID, one-line summary, and human escalation flag, augmented by deterministic Python safety/legal priority rules.

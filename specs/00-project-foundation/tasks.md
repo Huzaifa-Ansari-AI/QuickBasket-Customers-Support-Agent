@@ -1,13 +1,13 @@
 # Tasks: Milestone M0 — Project Foundation and Setup
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M0-T01 — Provision `uv`, Python 3.13, `pyproject.toml`, and Package Skeleton
 
-Status: TODO
+Status: DONE
 Requirements: S1, S2, S3
 Dependencies: Blueprint
 
@@ -35,7 +35,7 @@ Done When:
 
 ## Task M0-T02 — Write Setup Unit Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: S4, S6, S7
 Dependencies: M0-T01
 
@@ -63,7 +63,7 @@ Test file is written and fails for missing implementation modules.
 
 ## Task M0-T03 — Implement `copilot/config.py`
 
-Status: TODO
+Status: DONE
 Requirements: S3, S4, S5, R29
 Dependencies: M0-T02
 
@@ -88,7 +88,7 @@ Config tests pass offline and `python -m copilot.config` behaves cleanly without
 
 ## Task M0-T04 — Implement Offline `FakeChatModel` in `tests/fakes.py`
 
-Status: TODO
+Status: DONE
 Requirements: S6
 Dependencies: M0-T02
 
@@ -112,7 +112,7 @@ All `tests/test_setup.py` tests pass (`uv run pytest`).
 
 ## Task M0-T05 — Final Verification, Documentation Update & Git Workflow
 
-Status: TODO
+Status: DONE
 Requirements: S1–S7
 Dependencies: M0-T03, M0-T04
 

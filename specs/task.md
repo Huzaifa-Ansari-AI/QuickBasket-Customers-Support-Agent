@@ -10,7 +10,7 @@
 
 | ID | Milestone | Branch | Spec Folder | Dependencies | Status |
 |---|---|---|---|---|---|
-| M0 | Project Foundation & Setup | `setup/project` | `specs/00-project-foundation/` | Blueprint | `TODO` |
+| M0 | Project Foundation & Setup | `setup/project` | `specs/00-project-foundation/` | Blueprint | `DONE` |
 | M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `TODO` |
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `TODO` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `TODO` |
@@ -30,11 +30,11 @@
 ### Milestone M0 — Project Foundation (`specs/00-project-foundation/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M0-T01 | Provision `uv`, Python 3.13, `pyproject.toml`, `uv.lock`, and package skeleton | S1, S2, S3 | Blueprint | `pyproject.toml`, `uv.lock`, `copilot/__init__.py`, `tests/__init__.py` | `uv run pytest --collect-only` | `TODO` |
-| M0-T02 | Write setup unit tests (data load, settings, fake model agent loop) | S6, S7 | M0-T01 | `tests/test_setup.py` | `test_S7a_data_files_load`, `test_S7b_settings_read_from_env`, `test_S7c_fake_model_tool_call_in_agent` | `TODO` |
-| M0-T03 | Implement `copilot/config.py` (`get_model()`, `store_today()`, `__main__` smoke check) | S3, S4, S5, R29 | M0-T02 | `copilot/config.py` | `test_S4a_missing_api_key_clear_error`, `test_S7b_settings_read_from_env` | `TODO` |
-| M0-T04 | Implement offline `FakeChatModel` in `tests/fakes.py` | S6 | M0-T02 | `tests/fakes.py` | `test_S7c_fake_model_tool_call_in_agent` | `TODO` |
-| M0-T05 | Verify M0 tests, `.gitignore` safety, and merge `setup/project` | S1–S7 | M0-T03, M0-T04 | `specs/00-project-foundation/tasks.md`, `specs/task.md` | All `tests/test_setup.py` pass | `TODO` |
+| M0-T01 | Provision `uv`, Python 3.13, `pyproject.toml`, `uv.lock`, and package skeleton | S1, S2, S3 | Blueprint | `pyproject.toml`, `uv.lock`, `copilot/__init__.py`, `tests/__init__.py` | `uv run pytest --collect-only` | `DONE` |
+| M0-T02 | Write setup unit tests (data load, settings, fake model agent loop) | S6, S7 | M0-T01 | `tests/test_setup.py` | `test_S7a_data_files_load`, `test_S7b_settings_read_from_env`, `test_S7c_fake_model_tool_call_in_agent` | `DONE` |
+| M0-T03 | Implement `copilot/config.py` (`get_model()`, `store_today()`, `__main__` smoke check) | S3, S4, S5, R29 | M0-T02 | `copilot/config.py` | `test_S4a_missing_api_key_clear_error`, `test_S7b_settings_read_from_env` | `DONE` |
+| M0-T04 | Implement offline `FakeChatModel` in `tests/fakes.py` | S6 | M0-T02 | `tests/fakes.py` | `test_S7c_fake_model_tool_call_in_agent` | `DONE` |
+| M0-T05 | Verify M0 tests, `.gitignore` safety, and merge `setup/project` | S1–S7 | M0-T03, M0-T04 | `specs/00-project-foundation/tasks.md`, `specs/task.md` | All `tests/test_setup.py` pass | `DONE` |
 
 ### Milestone M1 — Store Tools & Privacy (`specs/01-store-tools/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

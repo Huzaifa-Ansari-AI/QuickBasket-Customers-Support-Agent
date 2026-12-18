@@ -2,7 +2,7 @@
 
 - Milestone: M0 (`00-project-foundation`)
 - Branch: `setup/project`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Establish a clean, reproducible Python 3.12/3.13 project managed with `uv`, environment-driven Gemini configuration, an offline fake chat model for deterministic unit testing, and baseline setup tests before any business feature code is written.

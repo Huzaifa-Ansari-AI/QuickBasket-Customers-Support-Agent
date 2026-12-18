@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from api.runtime import CopilotRuntime
@@ -70,6 +71,10 @@ def create_app(
     @application.get("/logs/summary")
     def get_logs_summary() -> dict[str, int]:
         return runtime.summary()
+
+    public_dir = Path(__file__).resolve().parent.parent / "public"
+    if public_dir.exists():
+        application.mount("/", StaticFiles(directory=str(public_dir), html=True), name="public")
 
     return application
 

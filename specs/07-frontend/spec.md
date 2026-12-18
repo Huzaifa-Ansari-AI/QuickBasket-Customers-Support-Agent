@@ -2,7 +2,7 @@
 
 - Milestone: M7 (`07-frontend`)
 - Branch: `bonus/frontend`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Build a clean, responsive web frontend (`public/`) served via FastAPI (`StaticFiles`) and Vercel CDN, featuring a Customer Support Chat view and a Staff Operations Dashboard (pending refund approvals, tickets, issued refunds, and log summary metrics) with zero API keys or secrets in browser code.

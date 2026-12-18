@@ -17,7 +17,7 @@
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `DONE` |
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
-| M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `TODO` |
+| M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `TODO` |
 | M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `TODO` |
 | M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `TODO` |
@@ -90,10 +90,10 @@
 ### Milestone M7 — Web Frontend (`specs/07-frontend/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M7-T01 | Write frontend integration & static-serving tests (verify no API keys in `public/`) | Bonus 4 | M6-T04 | `tests/test_frontend.py` | `test_UI_served_and_no_secrets` | `TODO` |
-| M7-T02 | Build Customer Chat & Staff Dashboard UI (`public/index.html`, `styles.css`, `app.js`) | Bonus 4 | M7-T01 | `public/index.html`, `public/styles.css`, `public/app.js` | Manual & HTTP check | `TODO` |
-| M7-T03 | Mount static frontend cleanly in `api/main.py` without breaking API precedence | Bonus 4 | M7-T02 | `api/main.py` | `tests/test_frontend.py`, `tests/test_api.py` | `TODO` |
-| M7-T04 | Verify UI flows locally, update spec/tasks, and merge `bonus/frontend` | Bonus 4 | M7-T03 | `specs/07-frontend/*`, `specs/task.md` | Full `pytest` green | `TODO` |
+| M7-T01 | Write frontend integration & static-serving tests (verify no API keys in `public/`) | Bonus 4 | M6-T04 | `tests/test_frontend.py` | `test_UI_served_and_no_secrets` | `DONE` |
+| M7-T02 | Build Customer Chat & Staff Dashboard UI (`public/index.html`, `styles.css`, `app.js`) | Bonus 4 | M7-T01 | `public/index.html`, `public/styles.css`, `public/app.js` | Manual & HTTP check | `DONE` |
+| M7-T03 | Mount static frontend cleanly in `api/main.py` without breaking API precedence | Bonus 4 | M7-T02 | `api/main.py` | `tests/test_frontend.py`, `tests/test_api.py` | `DONE` |
+| M7-T04 | Verify UI flows locally, update spec/tasks, and merge `bonus/frontend` | Bonus 4 | M7-T03 | `specs/07-frontend/*`, `specs/task.md` | Full `pytest` green | `DONE` |
 
 ### Milestone M8 — LangSmith Tracing (`specs/08-langsmith-tracing/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

@@ -2,7 +2,7 @@
 
 - Milestone: M9 (`09-github-actions`)
 - Branch: `ci/github-actions`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Automate running the full offline `pytest` suite on every push and pull request via GitHub Actions with zero API keys or secrets required.

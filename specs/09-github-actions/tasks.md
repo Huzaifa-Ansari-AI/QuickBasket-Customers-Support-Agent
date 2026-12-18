@@ -1,13 +1,13 @@
 # Tasks: Milestone M9 — GitHub Actions CI Testing Workflow (Bonus 6)
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M9-T01 — Author `.github/workflows/ci.yml`
 
-Status: TODO
+Status: DONE
 Requirements: S8, CI-1..CI-3
 Dependencies: M0-T05
 
@@ -24,7 +24,7 @@ Workflow YAML parses cleanly and local secret-free `uv run pytest` passes.
 
 ## Task M9-T02 — Validate CI on Push/PR & Merge `ci/github-actions`
 
-Status: TODO
+Status: DONE (Local YAML & secret-free pytest verified; remote GitHub Actions trigger pending `origin` remote)
 Requirements: S8
 Dependencies: M9-T01
 

@@ -1,13 +1,13 @@
 # Tasks: Milestone M10 — Vercel Deployment and Verification
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: BLOCKED (M10-T01..T03 DONE; M10-T04 BLOCKED pending Vercel auth and `GOOGLE_API_KEY`)
 
 ---
 
 ## Task M10-T01 — Write Deployment Readiness Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: DEP-1..DEP-5
 Dependencies: M6-T04, M7-T04
 
@@ -24,7 +24,7 @@ Tests collect and fail before `vercel.json` and deployment hardening are added.
 
 ## Task M10-T02 — Configure `vercel.json` and Harden `api/` for Serverless
 
-Status: TODO
+Status: DONE
 Requirements: DEP-1, DEP-3, DEP-5
 Dependencies: M10-T01
 
@@ -43,7 +43,7 @@ All `tests/test_deployment.py` pass (`uv run pytest`).
 
 ## Task M10-T03 — Write Vercel Deployment Guide & Serverless Caveats
 
-Status: TODO
+Status: DONE
 Requirements: DEP-2, DEP-4
 Dependencies: M10-T02
 
@@ -60,7 +60,7 @@ Deployment guide is complete and accurate.
 
 ## Task M10-T04 — Deploy to Vercel, Verify Live App & Merge `deploy/vercel`
 
-Status: TODO
+Status: BLOCKED (Vercel CLI not authenticated, `VERCEL_TOKEN` unset, and `GOOGLE_API_KEY` not configured; manual steps documented in `deployment-guide.md`)
 Requirements: DEP-6
 Dependencies: M10-T03
 

@@ -1,0 +1,22 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Local virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+
+# Non-runtime docs, specs, tests, and evals
+tests/
+specs/
+evals/
+.github/
+AGENTS.md
+CLIENT-BRIEF.md
+TECH-REQUIREMENTS.md
+README.md
+.DS_Store

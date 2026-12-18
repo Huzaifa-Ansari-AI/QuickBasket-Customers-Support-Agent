@@ -2,7 +2,7 @@
 
 - Milestone: M1 (`01-store-tools`)
 - Branch: `feature/01-store-tools`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Implement all deterministic store operations (order lookup, product search, refund eligibility/issuance, ticket creation) and PII masking in plain Python without AI, ensuring privacy protection and strict code-level enforcement of QuickBasket business rules.

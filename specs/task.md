@@ -11,7 +11,7 @@
 | ID | Milestone | Branch | Spec Folder | Dependencies | Status |
 |---|---|---|---|---|---|
 | M0 | Project Foundation & Setup | `setup/project` | `specs/00-project-foundation/` | Blueprint | `DONE` |
-| M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `TODO` |
+| M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `DONE` |
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `TODO` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `TODO` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `TODO` |
@@ -39,11 +39,11 @@
 ### Milestone M1 — Store Tools & Privacy (`specs/01-store-tools/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M1-T01 | Write comprehensive store & privacy tests (`>= 18` tests) | R1–R18 | M0-T05 | `tests/test_store.py` | `test_R1*`..`test_R18*` | `TODO` |
-| M1-T02 | Implement `mask_pii(text)` in `copilot/safety.py` | R3, R4, R5 | M1-T01 | `copilot/safety.py` | `test_R5a_phone_formats_masked`, `test_R5b_cnic_email_card_masked`, `test_R5c_order_ids_and_prices_preserved` | `TODO` |
-| M1-T03 | Implement `normalize_order_id`, `Store` data loading, `get_order`, and `find_products` | R1–R4, R6, R18 | M1-T02 | `copilot/store.py` | `test_R1*`..`test_R6*` | `TODO` |
-| M1-T04 | Implement `check_refund`, `issue_refund`, `create_ticket`, `list_tickets`, `list_refunds` | R7–R18 | M1-T03 | `copilot/store.py` | `test_R7*`..`test_R18*` | `TODO` |
-| M1-T05 | Run manual verification checks, update spec/tasks, and merge `feature/01-store-tools` | R1–R18 | M1-T04 | `specs/01-store-tools/*`, `specs/task.md` | All `tests/test_store.py` pass | `TODO` |
+| M1-T01 | Write comprehensive store & privacy tests (`>= 18` tests) | R1–R18 | M0-T05 | `tests/test_store.py` | `test_R1*`..`test_R18*` | `DONE` |
+| M1-T02 | Implement `mask_pii(text)` in `copilot/safety.py` | R3, R4, R5 | M1-T01 | `copilot/safety.py` | `test_R5a_phone_formats_masked`, `test_R5b_cnic_email_card_masked`, `test_R5c_order_ids_and_prices_preserved` | `DONE` |
+| M1-T03 | Implement `normalize_order_id`, `Store` data loading, `get_order`, and `find_products` | R1–R4, R6, R18 | M1-T02 | `copilot/store.py` | `test_R1*`..`test_R6*` | `DONE` |
+| M1-T04 | Implement `check_refund`, `issue_refund`, `create_ticket`, `list_tickets`, `list_refunds` | R7–R18 | M1-T03 | `copilot/store.py` | `test_R7*`..`test_R18*` | `DONE` |
+| M1-T05 | Run manual verification checks, update spec/tasks, and merge `feature/01-store-tools` | R1–R18 | M1-T04 | `specs/01-store-tools/*`, `specs/task.md` | All `tests/test_store.py` pass | `DONE` |
 
 ### Milestone M2 — Support Chat Agent & Logs (`specs/02-agent-logs/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

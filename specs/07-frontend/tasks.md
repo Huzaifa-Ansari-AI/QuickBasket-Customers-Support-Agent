@@ -1,13 +1,13 @@
 # Tasks: Milestone M7 — Frontend Chat Interface and Staff Dashboard (Bonus 4)
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M7-T01 — Write Frontend Serving & Secret-Hygiene Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: UI-1..UI-4
 Dependencies: M6-T04
 
@@ -24,7 +24,7 @@ Tests collect and fail before `public/` and static mount exist.
 
 ## Task M7-T02 — Implement Customer Chat & Staff Dashboard (`public/`)
 
-Status: TODO
+Status: DONE
 Requirements: UI-1, UI-2, UI-3, UI-5
 Dependencies: M7-T01
 
@@ -43,7 +43,7 @@ All static files exist with zero secrets and clean responsive UI.
 
 ## Task M7-T03 — Mount Static Frontend in `api/main.py`
 
-Status: TODO
+Status: DONE
 Requirements: UI-4
 Dependencies: M7-T02
 
@@ -60,7 +60,7 @@ Done When:
 
 ## Task M7-T04 — Verify UI Flows, Update Docs & Merge `bonus/frontend`
 
-Status: TODO
+Status: DONE
 Requirements: Bonus 4
 Dependencies: M7-T03
 

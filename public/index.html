@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBasket Support Copilot</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">QB</span>
+      <div>
+        <h1>QuickBasket Support Copilot</h1>
+        <p class="subtitle">Karachi Grocery &amp; Home Store &middot; AI Support &amp; Staff Approval Console</p>
+      </div>
+    </div>
+    <div class="demo-banner" role="note">
+      Demo mode: fabricated store data only. Serverless deployments hold chat &amp; store state in warm instance memory.
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel chat-panel" aria-label="Customer Support Chat">
+      <div class="panel-header">
+        <div>
+          <h2>Customer Chat</h2>
+          <span class="thread-pill">Thread: <code id="thread-id">-</code></span>
+        </div>
+        <button id="new-chat-btn" type="button" class="btn btn-secondary">New Chat</button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <div id="chat-status" class="chat-status" hidden></div>
+
+      <form id="chat-form" class="chat-form">
+        <label for="chat-input" class="sr-only">Customer message</label>
+        <input
+          id="chat-input"
+          type="text"
+          placeholder="Ask about an order (e.g. QB-1005), product, or refund..."
+          autocomplete="off"
+          required
+        >
+        <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </section>
+
+    <section class="panel staff-panel" aria-label="Staff Operations Dashboard">
+      <div class="panel-header">
+        <h2>Staff Dashboard</h2>
+        <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+      </div>
+
+      <div class="metrics-grid" id="metrics-grid">
+        <div class="metric-card"><span class="metric-label">Messages In</span><strong id="m-in">0</strong></div>
+        <div class="metric-card"><span class="metric-label">Blocked</span><strong id="m-blocked">0</strong></div>
+        <div class="metric-card"><span class="metric-label">Refunds Approved</span><strong id="m-approved">0</strong></div>
+        <div class="metric-card"><span class="metric-label">Refunds Rejected</span><strong id="m-rejected">0</strong></div>
+        <div class="metric-card"><span class="metric-label">Errors</span><strong id="m-errors">0</strong></div>
+      </div>
+
+      <div class="subpanel">
+        <h3>Pending Refund Approvals</h3>
+        <div id="pending-list" class="stack-list">
+          <p class="empty-note">No refunds waiting for approval.</p>
+        </div>
+      </div>
+
+      <div class="subpanel">
+        <h3>Support Tickets</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Priority</th><th>Category</th><th>Order</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="tickets-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subpanel">
+        <h3>Issued Refunds</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Order</th><th>SKU</th><th>Reason</th><th>Amount (Rs)</th></tr>
+            </thead>
+            <tbody id="refunds-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

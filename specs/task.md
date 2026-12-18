@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | M0 | Project Foundation & Setup | `setup/project` | `specs/00-project-foundation/` | Blueprint | `DONE` |
 | M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `DONE` |
-| M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `TODO` |
+| M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `DONE` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `TODO` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `TODO` |
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
@@ -48,11 +48,11 @@
 ### Milestone M2 — Support Chat Agent & Logs (`specs/02-agent-logs/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M2-T01 | Write agent and logging tests (`>= 8` combined tests) | R24–R29, L1–L8 | M1-T05 | `tests/test_logs.py`, `tests/test_agent.py` | `test_L1*`..`test_L8*`, `test_R24*`..`test_R28*` | `TODO` |
-| M2-T02 | Implement `copilot/logs.py` (`log_event`, `summarize_logs`, recursive masking) | L1–L7 | M2-T01 | `copilot/logs.py` | `test_L1*`..`test_L7*` | `TODO` |
-| M2-T03 | Implement `copilot/agent.py` (`TOOL_NAMES`, 5 tools, system prompt, `build_agent`, logging & error middleware) | R24–R29, L1–L5 | M2-T02 | `copilot/agent.py` | `test_R24*`..`test_R28*` | `TODO` |
-| M2-T04 | Implement `copilot/cli.py` (`chat`, `logs`, `logs --last N`) | R27, L8 | M2-T03 | `copilot/cli.py` | `test_L8_cli_logs_output` + manual CLI smoke check | `TODO` |
-| M2-T05 | Verify tests, update spec/tasks, and merge `feature/02-agent-logs` | R24–R29, L1–L8 | M2-T04 | `specs/02-agent-logs/*`, `specs/task.md` | All tests pass | `TODO` |
+| M2-T01 | Write agent and logging tests (`>= 8` combined tests) | R24–R29, L1–L8 | M1-T05 | `tests/test_logs.py`, `tests/test_agent.py` | `test_L1*`..`test_L8*`, `test_R24*`..`test_R28*` | `DONE` |
+| M2-T02 | Implement `copilot/logs.py` (`log_event`, `summarize_logs`, recursive masking) | L1–L7 | M2-T01 | `copilot/logs.py` | `test_L1*`..`test_L7*` | `DONE` |
+| M2-T03 | Implement `copilot/agent.py` (`TOOL_NAMES`, 5 tools, system prompt, `build_agent`, logging & error middleware) | R24–R29, L1–L5 | M2-T02 | `copilot/agent.py` | `test_R24*`..`test_R28*` | `DONE` |
+| M2-T04 | Implement `copilot/cli.py` (`chat`, `logs`, `logs --last N`) | R27, L8 | M2-T03 | `copilot/cli.py` | `test_L8_cli_logs_output` + manual CLI smoke check | `DONE` |
+| M2-T05 | Verify tests, update spec/tasks, and merge `feature/02-agent-logs` | R24–R29, L1–L8 | M2-T04 | `specs/02-agent-logs/*`, `specs/task.md` | All tests pass | `DONE` |
 
 ### Milestone M3 — Guardrails & Evals (`specs/03-guardrails/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

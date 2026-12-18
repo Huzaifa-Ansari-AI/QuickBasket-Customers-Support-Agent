@@ -2,7 +2,7 @@
 
 - Milestone: M2 (`02-agent-logs`)
 - Branch: `feature/02-agent-logs`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Build the LangChain `1.x` support chat agent (`create_agent`) wired with the 5 contracted store tools, store policy system prompt, per-thread conversation memory, resilient tool error handling, structured PII-masked JSON Lines logging, and an interactive terminal CLI.

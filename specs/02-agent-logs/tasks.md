@@ -1,13 +1,13 @@
 # Tasks: Milestone M2 — Support Chat Agent and Logs
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M2-T01 — Write Agent and Logging Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: R24–R29, L1–L8
 Dependencies: M1-T05
 
@@ -25,7 +25,7 @@ Tests collect >= 8 functions and fail before `logs.py`, `agent.py`, `cli.py` exi
 
 ## Task M2-T02 — Implement `copilot/logs.py`
 
-Status: TODO
+Status: DONE
 Requirements: L1–L7
 Dependencies: M2-T01
 
@@ -42,7 +42,7 @@ All tests in `tests/test_logs.py` pass.
 
 ## Task M2-T03 — Implement `copilot/agent.py`
 
-Status: TODO
+Status: DONE
 Requirements: R24–R29, L1–L5
 Dependencies: M2-T02
 
@@ -59,7 +59,7 @@ All tests in `tests/test_agent.py` (except CLI-specific if separate) pass.
 
 ## Task M2-T04 — Implement `copilot/cli.py` (`chat` and `logs`)
 
-Status: TODO
+Status: DONE
 Requirements: R27, L8
 Dependencies: M2-T03
 
@@ -76,7 +76,7 @@ Done When:
 
 ## Task M2-T05 — Final Verification, Documentation Update & Git Merge
 
-Status: TODO
+Status: DONE
 Requirements: R24–R29, L1–L8
 Dependencies: M2-T04
 

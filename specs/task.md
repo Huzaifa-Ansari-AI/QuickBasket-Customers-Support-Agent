@@ -16,7 +16,7 @@
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `DONE` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `DONE` |
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
-| M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `TODO` |
+| M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `TODO` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `TODO` |
 | M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `TODO` |
@@ -82,10 +82,10 @@
 ### Milestone M6 — FastAPI Backend (`specs/06-backend-api/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M6-T01 | Add `fastapi`, `uvicorn`, `httpx` to `pyproject.toml` and write API test suite | Bonus 3 | M3-T05, M4-T04 | `pyproject.toml`, `uv.lock`, `tests/test_api.py` | `test_API_*` | `TODO` |
-| M6-T02 | Implement `api/schemas.py` and `api/runtime.py` (isolated runtime, `/tmp` log fallback) | Bonus 3, R18, L1–L7 | M6-T01 | `api/__init__.py`, `api/schemas.py`, `api/runtime.py` | `test_API_isolation` | `TODO` |
-| M6-T03 | Implement `api/main.py` endpoints (`/chat`, `/approve`, `/tickets`, `/refunds`, `/logs/summary`, `/triage`, `/health`) | Bonus 3, G1–G10 | M6-T02 | `api/main.py` | All `tests/test_api.py` pass | `TODO` |
-| M6-T04 | Verify tests, update spec/tasks, and merge `bonus/backend-api` | Bonus 3 | M6-T03 | `specs/06-backend-api/*`, `specs/task.md` | Full `pytest` green | `TODO` |
+| M6-T01 | Add `fastapi`, `uvicorn`, `httpx` to `pyproject.toml` and write API test suite | Bonus 3 | M3-T05, M4-T04 | `pyproject.toml`, `uv.lock`, `tests/test_api.py` | `test_API_*` | `DONE` |
+| M6-T02 | Implement `api/schemas.py` and `api/runtime.py` (isolated runtime, `/tmp` log fallback) | Bonus 3, R18, L1–L7 | M6-T01 | `api/__init__.py`, `api/schemas.py`, `api/runtime.py` | `test_API_isolation` | `DONE` |
+| M6-T03 | Implement `api/main.py` endpoints (`/chat`, `/approve`, `/tickets`, `/refunds`, `/logs/summary`, `/triage`, `/health`) | Bonus 3, G1–G10 | M6-T02 | `api/main.py` | All `tests/test_api.py` pass | `DONE` |
+| M6-T04 | Verify tests, update spec/tasks, and merge `bonus/backend-api` | Bonus 3 | M6-T03 | `specs/06-backend-api/*`, `specs/task.md` | Full `pytest` green | `DONE` |
 
 ### Milestone M7 — Web Frontend (`specs/07-frontend/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

@@ -1,4 +1,4 @@
-"""Command-line interface for QuickBasket Support Copilot (R27, L8)."""
+"""Command-line interface for QuickBasket Support Copilot (R27, L6, L8, G8)."""
 
 from __future__ import annotations
 
@@ -10,10 +10,11 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.types import Command
 
 from copilot.agent import _extract_text, build_agent
 from copilot.config import get_model
-from copilot.logs import summarize_logs
+from copilot.logs import log_event, summarize_logs
 from copilot.store import Store
 
 DEFAULT_LOG_PATH = Path("logs/copilot.jsonl")
@@ -55,8 +56,69 @@ def _print_last_lines(log_path: Path, count: int) -> None:
         print(f"[{ts}] {level:<7} {event} (thread={tid}) {json.dumps(extras, ensure_ascii=False)}")
 
 
+def _stream_turn(
+    agent: Any,
+    payload: Any,
+    config: dict[str, Any],
+) -> tuple[str, list[Any]]:
+    """Stream one agent turn, printing tool steps and returning (final_reply, interrupts)."""
+    final_reply = ""
+    interrupts: list[Any] = []
+    for chunk in agent.stream(payload, config=config, stream_mode="updates"):
+        if "__interrupt__" in chunk:
+            interrupts.extend(chunk["__interrupt__"])
+            continue
+        for node_update in chunk.values():
+            if not isinstance(node_update, dict):
+                continue
+            for msg in node_update.get("messages", []):
+                if isinstance(msg, AIMessage):
+                    for tc in getattr(msg, "tool_calls", []) or []:
+                        print(f"...using {tc.get('name', 'tool')}")
+                    text = _extract_text(msg)
+                    if text:
+                        final_reply = text
+    return final_reply, interrupts
+
+
+def _prompt_staff_decisions(
+    interrupts: list[Any],
+    log_path: Path,
+    thread_id: str,
+) -> list[dict[str, str]]:
+    """Prompt staff to approve or reject pending refund calls and log each decision (G8, L6)."""
+    decisions: list[dict[str, str]] = []
+    for intr in interrupts:
+        value = getattr(intr, "value", intr)
+        action_requests = value.get("action_requests", []) if isinstance(value, dict) else []
+        for req in action_requests:
+            tool_name = req.get("name", "issue_refund")
+            args = req.get("args", {})
+            print(f"\n[Staff Approval Required] {tool_name}({json.dumps(args, ensure_ascii=False)})")
+            while True:
+                choice = input("Decision (approve/reject): ").strip().lower()
+                if choice in ("approve", "reject"):
+                    break
+                print("Please enter 'approve' or 'reject'.")
+            reason = input("Reason: ").strip() or ("Approved by staff" if choice == "approve" else "Rejected by staff")
+            log_event(
+                log_path,
+                "approval",
+                level="INFO",
+                thread_id=thread_id,
+                tool=tool_name,
+                decision=choice,
+                reason=reason,
+            )
+            if choice == "approve":
+                decisions.append({"type": "approve"})
+            else:
+                decisions.append({"type": "reject", "message": reason})
+    return decisions
+
+
 def _run_chat(log_path: Path) -> int:
-    """Run interactive staff chat in the terminal (R27)."""
+    """Run interactive staff chat in the terminal with HITL refund approvals (R27, G8)."""
     try:
         model = get_model()
     except ValueError as exc:
@@ -85,22 +147,19 @@ def _run_chat(log_path: Path) -> int:
             continue
 
         config: dict[str, Any] = {"configurable": {"thread_id": thread_id}}
-        final_reply = ""
-        for chunk in agent.stream(
+        final_reply, interrupts = _stream_turn(
+            agent,
             {"messages": [HumanMessage(content=user_input)]},
-            config=config,
-            stream_mode="updates",
-        ):
-            for node_update in chunk.values():
-                if not isinstance(node_update, dict):
-                    continue
-                for msg in node_update.get("messages", []):
-                    if isinstance(msg, AIMessage):
-                        for tc in getattr(msg, "tool_calls", []) or []:
-                            print(f"...using {tc.get('name', 'tool')}")
-                        text = _extract_text(msg)
-                        if text:
-                            final_reply = text
+            config,
+        )
+
+        while interrupts:
+            decisions = _prompt_staff_decisions(interrupts, log_path, thread_id)
+            final_reply, interrupts = _stream_turn(
+                agent,
+                Command(resume={"decisions": decisions}),
+                config,
+            )
 
         if final_reply:
             print(f"\nCopilot> {final_reply}")

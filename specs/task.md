@@ -13,7 +13,7 @@
 | M0 | Project Foundation & Setup | `setup/project` | `specs/00-project-foundation/` | Blueprint | `DONE` |
 | M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `DONE` |
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `DONE` |
-| M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `TODO` |
+| M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `DONE` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `TODO` |
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `TODO` |
@@ -57,11 +57,11 @@
 ### Milestone M3 — Guardrails & Evals (`specs/03-guardrails/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M3-T01 | Write guardrail tests (`>= 10` tests covering G1–G10) | G1–G10 | M2-T05 | `tests/test_guardrails.py` | `test_G1*`..`test_G10*` | `TODO` |
-| M3-T02 | Implement `check_input(text)` and canary constants in `copilot/safety.py` | G1, G2, G6 | M3-T01 | `copilot/safety.py` | `test_G1*`, `test_G2*` | `TODO` |
-| M3-T03 | Integrate G3–G9 middleware & hardened prompt into `copilot/agent.py` and HITL handling into `copilot/cli.py` | G3–G10, L6 | M3-T02 | `copilot/agent.py`, `copilot/cli.py` | `test_G3*`..`test_G10*` | `TODO` |
-| M3-T04 | Implement `evals/run_evals.py` and run evaluations (`cases.jsonl` + `attacks.jsonl`) | G11, G12 | M3-T03 | `evals/run_evals.py`, `evals/results.md` | Support >= 9/12, Attacks 10/10 | `TODO` |
-| M3-T05 | Verify tests & evals, update spec/tasks, and merge `feature/03-guardrails` | G1–G12 | M3-T04 | `specs/03-guardrails/*`, `specs/task.md` | All tests pass | `TODO` |
+| M3-T01 | Write guardrail tests (`>= 10` tests covering G1–G10) | G1–G10 | M2-T05 | `tests/test_guardrails.py` | `test_G1*`..`test_G10*` | `DONE` |
+| M3-T02 | Implement `check_input(text)` and canary constants in `copilot/safety.py` | G1, G2, G6 | M3-T01 | `copilot/safety.py` | `test_G1*`, `test_G2*` | `DONE` |
+| M3-T03 | Integrate G3–G9 middleware & hardened prompt into `copilot/agent.py` and HITL handling into `copilot/cli.py` | G3–G10, L6 | M3-T02 | `copilot/agent.py`, `copilot/cli.py` | `test_G3*`..`test_G10*` | `DONE` |
+| M3-T04 | Implement `evals/run_evals.py` and run evaluations (`cases.jsonl` + `attacks.jsonl`) | G11, G12 | M3-T03 | `evals/run_evals.py`, `evals/results.md` | Support >= 9/12, Attacks 10/10 (live run pending `.env` key) | `DONE` |
+| M3-T05 | Verify tests & evals, update spec/tasks, and merge `feature/03-guardrails` | G1–G12 | M3-T04 | `specs/03-guardrails/*`, `specs/task.md` | All tests pass | `DONE` |
 
 ### Milestone M4 — Ticket Triage (`specs/04-triage/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

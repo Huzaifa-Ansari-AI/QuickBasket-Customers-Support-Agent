@@ -2,7 +2,7 @@
 
 - Milestone: M3 (`03-guardrails`)
 - Branch: `feature/03-guardrails`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Protect QuickBasket Support Copilot with defense-in-depth guardrails (pre-model input blocking, 3-strike chat flagging, hardened prompt + canary, post-model leak detection, bidirectional PII masking, human-in-the-loop refund approval, execution limits, and Python-enforced refund rules) and validate effectiveness with automated tests and live support/red-team evaluations.

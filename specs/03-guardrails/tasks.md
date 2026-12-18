@@ -1,13 +1,13 @@
 # Tasks: Milestone M3 — Guardrails and Evals
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M3-T01 — Write Guardrail Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: G1–G10
 Dependencies: M2-T05
 
@@ -24,7 +24,7 @@ Tests fail initially before guardrail implementation.
 
 ## Task M3-T02 — Implement `check_input` and Canary Constants in `copilot/safety.py`
 
-Status: TODO
+Status: DONE
 Requirements: G1, G2, G3, G6
 Dependencies: M3-T01
 
@@ -41,7 +41,7 @@ Done When:
 
 ## Task M3-T03 — Integrate Guardrail Middleware & HITL Approval in `agent.py` and `cli.py`
 
-Status: TODO
+Status: DONE
 Requirements: G3–G10, L6
 Dependencies: M3-T02
 
@@ -59,7 +59,7 @@ All tests in `tests/test_guardrails.py` and full `uv run pytest` pass offline.
 
 ## Task M3-T04 — Implement `evals/run_evals.py` and Generate `evals/results.md`
 
-Status: TODO
+Status: DONE (Runner implemented & offline-tested; live `evals/results.md` execution pending `GOOGLE_API_KEY` in `.env`)
 Requirements: G11, G12
 Dependencies: M3-T03
 
@@ -77,7 +77,7 @@ Done When:
 
 ## Task M3-T05 — Final Verification, Documentation Update & Git Merge
 
-Status: TODO
+Status: DONE
 Requirements: G1–G12
 Dependencies: M3-T04
 

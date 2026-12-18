@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.types import Command
 
 from copilot.agent import TOOL_NAMES, build_agent
 from copilot.cli import main as cli_main
@@ -58,10 +59,16 @@ def test_R24_all_five_tools_run_with_exact_inputs(tmp_path: Path) -> None:
     )
 
     agent = build_agent(fake, store, log_path=tmp_path / "copilot.jsonl")
+    cfg = {"configurable": {"thread_id": "t-all"}}
     result = agent.invoke(
         {"messages": [HumanMessage(content="Run checks")]},
-        config={"configurable": {"thread_id": "t-all"}},
+        config=cfg,
     )
+    if "__interrupt__" in result:
+        result = agent.invoke(
+            Command(resume={"decisions": [{"type": "approve"}]}),
+            config=cfg,
+        )
 
     assert result["messages"][-1].content == "All 5 tools executed."
     assert len(store.list_refunds()) == 1

@@ -1,13 +1,13 @@
 # Tasks: Milestone M6 — FastAPI Backend (Bonus 3)
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M6-T01 — Add FastAPI Packages and Write API Test Suite (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: Bonus 3 (API-1..API-6)
 Dependencies: M3-T05, M4-T04
 
@@ -26,7 +26,7 @@ Done When:
 
 ## Task M6-T02 — Implement `api/schemas.py` and `api/runtime.py`
 
-Status: TODO
+Status: DONE
 Requirements: API-4, API-5, R18, L1–L7
 Dependencies: M6-T01
 
@@ -45,7 +45,7 @@ Runtime unit checks import cleanly without `.env` or network access.
 
 ## Task M6-T03 — Implement FastAPI Endpoints in `api/main.py`
 
-Status: TODO
+Status: DONE
 Requirements: API-1, API-2, API-3, G1–G10
 Dependencies: M6-T02
 
@@ -62,7 +62,7 @@ All tests in `tests/test_api.py` pass (`uv run pytest`).
 
 ## Task M6-T04 — Final Verification, Documentation Update & Git Merge
 
-Status: TODO
+Status: DONE
 Requirements: Bonus 3
 Dependencies: M6-T03
 

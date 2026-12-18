@@ -2,7 +2,7 @@
 
 - Milestone: M6 (`06-backend-api`)
 - Branch: `bonus/backend-api`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Expose QuickBasket Support Copilot over a clean, validated FastAPI REST API (`POST /chat`, `POST /approve`, `GET /tickets`, `GET /refunds`, `GET /logs/summary`, plus `POST /triage` and `GET /health`) enforcing identical guardrails, human-in-the-loop refund approvals, and PII-masked logging as the CLI, tested offline via FastAPI `TestClient` and `FakeChatModel`.

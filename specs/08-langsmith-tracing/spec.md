@@ -2,7 +2,7 @@
 
 - Milestone: M8 (`08-langsmith-tracing`)
 - Branch: `bonus/langsmith`
-- Status: Checked
+- Status: Done
 
 ## 1. Goal
 Configure LangSmith tracing cleanly via environment variables (`LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`) using made-up data only, verify trace metadata/safety without exposing keys, and record trace evidence for one blocked attack and one refund approval flow.

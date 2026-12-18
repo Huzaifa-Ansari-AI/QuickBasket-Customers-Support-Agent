@@ -18,7 +18,7 @@
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
-| M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `TODO` |
+| M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `DONE` |
 | M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `TODO` |
 | M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `TODO` |
 | M11 | Final Docs, Audit & Demo Prep | `docs/readme` | `specs/11-final-docs-audit/` | M0–M4, M6–M10 | `TODO` |
@@ -98,10 +98,10 @@
 ### Milestone M8 — LangSmith Tracing (`specs/08-langsmith-tracing/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M8-T01 | Write tracing configuration tests (verify env wiring without leaking keys or real data) | Bonus 5 | M3-T05 | `tests/test_tracing.py` | `test_LS_env_config_safe` | `TODO` |
-| M8-T02 | Configure LangSmith tracing support in `.env.example`, `copilot/config.py`, and tracing docs | Bonus 5 | M8-T01 | `.env.example`, `copilot/config.py` | `tests/test_tracing.py` | `TODO` |
-| M8-T03 | Capture blocked-attack and refund-approval trace evidence (when LangSmith key available) | Bonus 5 | M8-T02 | `specs/08-langsmith-tracing/evidence.md` | Evidence recorded or marked pending key | `TODO` |
-| M8-T04 | Verify tests, update spec/tasks, and merge `bonus/langsmith` | Bonus 5 | M8-T03 | `specs/08-langsmith-tracing/*`, `specs/task.md` | Full `pytest` green | `TODO` |
+| M8-T01 | Write tracing configuration tests (verify env wiring without leaking keys or real data) | Bonus 5 | M3-T05 | `tests/test_tracing.py` | `test_LS_env_config_safe` | `DONE` |
+| M8-T02 | Configure LangSmith tracing support in `.env.example`, `copilot/config.py`, and tracing docs | Bonus 5 | M8-T01 | `.env.example`, `copilot/config.py` | `tests/test_tracing.py` | `DONE` |
+| M8-T03 | Capture blocked-attack and refund-approval trace evidence (when LangSmith key available) | Bonus 5 | M8-T02 | `specs/08-langsmith-tracing/evidence.md` | Evidence recorded or marked pending key | `DONE` |
+| M8-T04 | Verify tests, update spec/tasks, and merge `bonus/langsmith` | Bonus 5 | M8-T03 | `specs/08-langsmith-tracing/*`, `specs/task.md` | Full `pytest` green | `DONE` |
 
 ### Milestone M9 — GitHub Actions CI (`specs/09-github-actions/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

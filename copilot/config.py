@@ -19,6 +19,19 @@ def store_today() -> str:
     return value or "2026-12-21"
 
 
+def configure_tracing() -> bool:
+    """Normalize LangSmith tracing env vars safely without leaking or failing when unconfigured."""
+    tracing_raw = os.getenv("LANGSMITH_TRACING", "").strip().lower()
+    api_key = os.getenv("LANGSMITH_API_KEY", "").strip()
+    if tracing_raw == "true" and api_key:
+        if not os.getenv("LANGSMITH_PROJECT", "").strip():
+            os.environ["LANGSMITH_PROJECT"] = "quickbasket-copilot"
+        return True
+    if tracing_raw == "true" and not api_key:
+        os.environ["LANGSMITH_TRACING"] = "false"
+    return False
+
+
 def get_model() -> BaseChatModel:
     """Create the configured Gemini chat model with retries and rate limiting.
 
@@ -26,6 +39,7 @@ def get_model() -> BaseChatModel:
         ValueError: If GOOGLE_API_KEY, MODEL, or REQUESTS_PER_MINUTE is invalid/missing.
     """
     load_dotenv()
+    configure_tracing()
 
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     if not api_key:

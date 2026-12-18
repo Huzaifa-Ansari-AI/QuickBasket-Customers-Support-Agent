@@ -1,13 +1,13 @@
 # Tasks: Milestone M8 — LangSmith Tracing and Evidence (Bonus 5)
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M8-T01 — Write Tracing Configuration Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: LS-1, LS-2
 Dependencies: M3-T05
 
@@ -24,7 +24,7 @@ Tests collect and fail before tracing helper is added.
 
 ## Task M8-T02 — Configure LangSmith Support in `.env.example` and `copilot/config.py`
 
-Status: TODO
+Status: DONE
 Requirements: LS-1, LS-2
 Dependencies: M8-T01
 
@@ -42,7 +42,7 @@ All `tests/test_tracing.py` tests pass offline.
 
 ## Task M8-T03 — Capture Trace Evidence or Record Pending Status
 
-Status: TODO
+Status: DONE (Configuration verified; live trace capture pending `LANGSMITH_API_KEY` + `GOOGLE_API_KEY`)
 Requirements: LS-3
 Dependencies: M8-T02
 
@@ -59,7 +59,7 @@ Done When:
 
 ## Task M8-T04 — Verify Tests, Update Docs & Merge `bonus/langsmith`
 
-Status: TODO
+Status: DONE
 Requirements: Bonus 5
 Dependencies: M8-T03
 

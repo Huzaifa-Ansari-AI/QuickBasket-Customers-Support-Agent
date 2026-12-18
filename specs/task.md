@@ -14,7 +14,7 @@
 | M1 | Store Tools & Privacy | `feature/01-store-tools` | `specs/01-store-tools/` | M0 | `DONE` |
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `DONE` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `DONE` |
-| M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `TODO` |
+| M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `DONE` |
 | M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `TODO` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `TODO` |
@@ -66,10 +66,10 @@
 ### Milestone M4 — Ticket Triage (`specs/04-triage/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M4-T01 | Write ticket triage unit tests (`>= 6` tests) | R19–R23 | M3-T05 | `tests/test_triage.py` | `test_R19*`..`test_R23*` | `TODO` |
-| M4-T02 | Implement `TicketTriage`, `apply_priority_rules`, `triage_message` in `copilot/triage.py` | R19–R23 | M4-T01 | `copilot/triage.py` | `test_R19*`..`test_R23*` | `TODO` |
-| M4-T03 | Add `triage` command to `copilot/cli.py` and triage score support to `evals/run_evals.py` | R19, G11 | M4-T02 | `copilot/cli.py`, `evals/run_evals.py` | `test_R19_cli_triage` | `TODO` |
-| M4-T04 | Verify tests, update spec/tasks, and merge `bonus/triage` | R19–R23 | M4-T03 | `specs/04-triage/*`, `specs/task.md` | All `tests/test_triage.py` pass | `TODO` |
+| M4-T01 | Write ticket triage unit tests (`>= 6` tests) | R19–R23 | M3-T05 | `tests/test_triage.py` | `test_R19*`..`test_R23*` | `DONE` |
+| M4-T02 | Implement `TicketTriage`, `apply_priority_rules`, `triage_message` in `copilot/triage.py` | R19–R23 | M4-T01 | `copilot/triage.py` | `test_R19*`..`test_R23*` | `DONE` |
+| M4-T03 | Add `triage` command to `copilot/cli.py` and triage score support to `evals/run_evals.py` | R19, G11 | M4-T02 | `copilot/cli.py`, `evals/run_evals.py` | `test_R19_cli_triage` | `DONE` |
+| M4-T04 | Verify tests, update spec/tasks, and merge `bonus/triage` | R19–R23 | M4-T03 | `specs/04-triage/*`, `specs/task.md` | All `tests/test_triage.py` pass | `DONE` |
 
 ### Milestone M5 — Client Change Card (`specs/05-client-change-card/`) — BLOCKED
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

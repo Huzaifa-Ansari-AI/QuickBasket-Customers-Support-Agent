@@ -1,13 +1,13 @@
 # Tasks: Milestone M4 — Ticket Triage (Bonus 1)
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: DONE
 
 ---
 
 ## Task M4-T01 — Write Ticket Triage Tests (Red Phase)
 
-Status: TODO
+Status: DONE
 Requirements: R19–R23
 Dependencies: M3-T05
 
@@ -24,7 +24,7 @@ Tests collect >= 6 cases and fail before `copilot/triage.py` exists.
 
 ## Task M4-T02 — Implement `copilot/triage.py`
 
-Status: TODO
+Status: DONE
 Requirements: R19–R23
 Dependencies: M4-T01
 
@@ -41,7 +41,7 @@ All `tests/test_triage.py` unit tests pass.
 
 ## Task M4-T03 — Add `triage` CLI Subcommand and Eval Scoring Support
 
-Status: TODO
+Status: DONE
 Requirements: R19, G11
 Dependencies: M4-T02
 
@@ -59,7 +59,7 @@ Done When:
 
 ## Task M4-T04 — Final Verification, Documentation Update & Git Merge
 
-Status: TODO
+Status: DONE
 Requirements: R19–R23
 Dependencies: M4-T03
 

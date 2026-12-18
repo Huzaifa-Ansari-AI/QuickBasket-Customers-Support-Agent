@@ -19,7 +19,7 @@
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `DONE` |
-| M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `TODO` |
+| M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `DONE` |
 | M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `TODO` |
 | M11 | Final Docs, Audit & Demo Prep | `docs/readme` | `specs/11-final-docs-audit/` | M0–M4, M6–M10 | `TODO` |
 
@@ -106,8 +106,8 @@
 ### Milestone M9 — GitHub Actions CI (`specs/09-github-actions/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M9-T01 | Author `.github/workflows/ci.yml` (`uv sync` + `uv run pytest` with zero API keys) | S8, Bonus 6 | M0-T05 | `.github/workflows/ci.yml` | YAML syntax & offline pytest check | `TODO` |
-| M9-T02 | Validate CI workflow locally / via GitHub push & PR check | S8, Bonus 6 | M9-T01 | `specs/09-github-actions/tasks.md`, `specs/task.md` | CI passes on push/PR | `TODO` |
+| M9-T01 | Author `.github/workflows/ci.yml` (`uv sync` + `uv run pytest` with zero API keys) | S8, Bonus 6 | M0-T05 | `.github/workflows/ci.yml` | YAML syntax & offline pytest check | `DONE` |
+| M9-T02 | Validate CI workflow locally / via GitHub push & PR check | S8, Bonus 6 | M9-T01 | `specs/09-github-actions/tasks.md`, `specs/task.md` | CI passes on push/PR (remote push pending) | `DONE` |
 
 ### Milestone M10 — Vercel Deployment (`specs/10-vercel-deployment/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

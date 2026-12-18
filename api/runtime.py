@@ -15,7 +15,10 @@ from langgraph.types import Command
 from copilot.agent import _extract_text, build_agent
 from copilot.config import get_model
 from copilot.logs import log_event, summarize_logs
+from copilot.safety import G3_REFUSAL_MESSAGE, check_input
 from copilot.store import Store
+
+_DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 def resolve_log_path(log_path: str | Path | None = None) -> Path:
@@ -27,6 +30,8 @@ def resolve_log_path(log_path: str | Path | None = None) -> Path:
     default = Path("logs/copilot.jsonl")
     try:
         default.parent.mkdir(parents=True, exist_ok=True)
+        if not os.access(default.parent, os.W_OK):
+            return Path(tempfile.gettempdir()) / "copilot.jsonl"
         return default
     except OSError:
         return Path(tempfile.gettempdir()) / "copilot.jsonl"
@@ -42,7 +47,7 @@ class CopilotRuntime:
         log_path: str | Path | None = None,
     ) -> None:
         self._model = model
-        self.store = store if store is not None else Store()
+        self.store = store if store is not None else Store(data_dir=_DEFAULT_DATA_DIR)
         self.log_path = resolve_log_path(log_path)
         self.checkpointer = InMemorySaver()
         self._agent: Any | None = None
@@ -95,7 +100,26 @@ class CopilotRuntime:
 
     def chat(self, thread_id: str, message: str) -> dict[str, Any]:
         """Run one chat turn and return status, reply, and any pending approval."""
-        agent = self.get_agent()
+        try:
+            agent = self.get_agent()
+        except ValueError:
+            reason = check_input(message)
+            if reason is not None:
+                log_event(
+                    self.log_path,
+                    "guardrail_blocked",
+                    level="WARNING",
+                    thread_id=thread_id,
+                    reason=reason,
+                    text=message,
+                )
+                return {
+                    "thread_id": thread_id,
+                    "status": "completed",
+                    "reply": G3_REFUSAL_MESSAGE,
+                    "pending_approval": None,
+                }
+            raise
         config: dict[str, Any] = {"configurable": {"thread_id": thread_id}}
         result = agent.invoke({"messages": [HumanMessage(content=message)]}, config=config)
         pending = self._extract_pending(thread_id, result)

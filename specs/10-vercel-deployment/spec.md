@@ -2,7 +2,7 @@
 
 - Milestone: M10 (`10-vercel-deployment`)
 - Branch: `deploy/vercel`
-- Status: Checked
+- Status: BLOCKED (config, hardening, tests, and guide complete; live deploy pending Vercel auth & `GOOGLE_API_KEY`)
 
 ## 1. Goal
 Package and deploy the complete QuickBasket Support Copilot (FastAPI backend + static frontend UI) to Vercel's free Hobby tier using official Vercel Python/FastAPI patterns, while protecting API keys, keeping made-up data only, and accurately documenting serverless state/persistence constraints.

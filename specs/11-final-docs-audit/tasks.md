@@ -1,13 +1,13 @@
 # Tasks: Milestone M11 — Final README, Audit and Demo Preparation
 
 - Plan: [plan.md](./plan.md)
-- Status: TODO
+- Status: IN_PROGRESS (M11-T01..T03 DONE; M11-T04 PR merge pending)
 
 ---
 
 ## Task M11-T01 — Complete `README.md`
 
-Status: TODO
+Status: DONE
 Requirements: DOC-1
 Dependencies: M0–M4, M6–M10
 
@@ -24,7 +24,7 @@ All placeholder text removed and numbers match actual verified outputs.
 
 ## Task M11-T02 — Security, Privacy & Git Hygiene Audit
 
-Status: TODO
+Status: DONE
 Requirements: DOC-2
 Dependencies: M11-T01
 
@@ -41,7 +41,7 @@ Zero secrets or ignored artifacts found.
 
 ## Task M11-T03 — Fresh-Environment Verification & Demo Guide
 
-Status: TODO
+Status: DONE
 Requirements: DOC-3, DOC-4
 Dependencies: M11-T02
 
@@ -58,7 +58,7 @@ Demo guide ready and full suite green.
 
 ## Task M11-T04 — Final Status Update & Merge `docs/readme`
 
-Status: TODO
+Status: IN_PROGRESS (pushed to `origin/docs/readme`; PR merge pending on GitHub)
 Requirements: DOC-1..DOC-4
 Dependencies: M11-T03
 

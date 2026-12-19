@@ -2,7 +2,7 @@
 
 - Milestone: M11 (`11-final-docs-audit`)
 - Branch: `docs/readme`
-- Status: Checked
+- Status: IN_PROGRESS (M11-T01..T03 DONE; M11-T04 PR merge pending on GitHub)
 
 ## 1. Goal
 Synchronize all documentation with the final tested implementation, complete `README.md`, run a full security/secret hygiene audit across the repository, verify a clean-environment `uv sync` + `uv run pytest` run on `main`, and prepare the 5-minute desk demo & rule-to-test-to-code guide.

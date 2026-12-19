@@ -3,7 +3,7 @@
 - Milestone: M5 (`05-client-change-card`)
 - Change Card ID: `CC-SELF-2026-01` (User-authorized, project-owner-defined Change Card replacing the missing instructor-issued card)
 - Branch: `bonus/client-change`
-- Status: IN_PROGRESS
+- Status: DONE (Merged via PR #4 `093e990`)
 
 ---
 

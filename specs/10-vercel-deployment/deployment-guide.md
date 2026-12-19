@@ -129,3 +129,20 @@ Also verify in browser DevTools:
 - No `404`, `500`, or unexpected CORS errors in Console/Network.
 - No `GOOGLE_API_KEY`, `GEMINI_API_KEY`, `LANGSMITH_API_KEY`, or `AIza` tokens in any served JS/HTML/JSON response.
 - Refund request pauses for approval and shows in **Pending Refund Approvals** (single warm instance caveat applies).
+
+---
+
+## 7. Runtime Error Diagnostics & Gemini Billing/API Troubleshooting
+
+`api/main.py` emits sanitized structured JSON error logs to `stderr` (visible in `vercel logs --since 10m --json`) and maps upstream Gemini HTTP status codes to clear HTTP responses without exposing API keys, headers, or customer PII:
+
+| Upstream Gemini Status | API HTTP Status | Meaning & Resolution |
+|---|---|---|
+| `402 Payment Required` | `503 Service Unavailable` | The Google Cloud/AI Studio project linked to `GOOGLE_API_KEY` is on a Prepay billing plan with a `$0` credit balance. Add Prepay credits in [Google AI Studio Billing](https://aistudio.google.com/billing) or switch to a key from an eligible Free Tier project, then redeploy. |
+| `401` / `403` | `503 Service Unavailable` | Invalid, revoked, or restricted `GOOGLE_API_KEY` / project verification needed. |
+| `404` | `503 Service Unavailable` | Configured `MODEL` (e.g., `google_genai:gemini-3.5-flash-lite`) was not found by the provider. |
+| `429` | `429 Too Many Requests` | Rate limit or daily quota exceeded. Lower `REQUESTS_PER_MINUTE` or wait and retry. |
+| `408` / `504` | `504 Gateway Timeout` | Upstream model call timed out. |
+
+**Production URL:** `https://quickbasket-huzaifa.vercel.app` (deployment project `huzaifa-bootcamp/quickbasket`).
+

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ChatRequest(BaseModel):
@@ -20,6 +20,7 @@ class PendingApproval(BaseModel):
     thread_id: str
     tool: str
     args: dict[str, Any] = Field(default_factory=dict)
+    amount: int | None = None
 
 
 class ChatResponse(BaseModel):
@@ -37,6 +38,12 @@ class ApproveRequest(BaseModel):
     thread_id: str = Field(..., min_length=1, max_length=100)
     decision: Literal["approve", "reject"]
     reason: str = ""
+
+    @model_validator(mode="after")
+    def _require_meaningful_reject_reason(self) -> ApproveRequest:
+        if self.decision == "reject" and len(self.reason.strip()) < 3:
+            raise ValueError("Rejection reason must be at least 3 characters.")
+        return self
 
 
 class TriageRequest(BaseModel):

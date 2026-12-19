@@ -11,7 +11,7 @@ Write 2 or 3 lines.
 - [ ] Feature 2: Support chat agent and logs
 - [ ] Feature 3: Guardrails and evals
 - [ ] Bonus: ticket triage
-- [ ] Bonus: client change card
+- [x] Bonus: client change card (`CC-SELF-2026-01`)
 - [ ] Bonus: backend (FastAPI)
 - [ ] Bonus: frontend
 - [ ] Bonus: tracing (LangSmith)

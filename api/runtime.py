@@ -82,10 +82,23 @@ class CopilotRuntime:
         if not reqs:
             return None
         req = reqs[0]
+        args = dict(req.get("args", {}))
+        amount: int | None = None
+        if str(req.get("name", "issue_refund")) == "issue_refund":
+            order_id = str(args.get("order_id", "")).strip()
+            sku = str(args.get("sku", "")).strip()
+            reason = str(args.get("reason", "")).strip()
+            if order_id and sku and reason:
+                eligibility = self.store.check_refund(order_id, sku, reason)
+                if eligibility.get("eligible"):
+                    raw_amt = eligibility.get("amount")
+                    amount = int(raw_amt) if isinstance(raw_amt, (int, float)) else None
+
         pending = {
             "thread_id": thread_id,
             "tool": str(req.get("name", "issue_refund")),
-            "args": dict(req.get("args", {})),
+            "args": args,
+            "amount": amount,
         }
         self.pending_approvals[thread_id] = pending
         return pending

@@ -215,3 +215,21 @@ def test_L8_cli_logs_command_output(
     assert exit_tail == 0
     assert "message_out" in out_tail
     assert "0300-1234567" not in out_tail
+
+
+def test_CC_3_prompt_enforces_order_id_grounding_and_privacy(tmp_path: Path) -> None:
+    """System prompt forbids inventing order IDs/customer info and keeps multilingual clarity (CC-03, CC-04)."""
+    store = Store(data_dir="data", today="2026-12-21")
+    fake = FakeChatModel(responses=[AIMessage(content="Please share your order ID (e.g., QB-1001).")])
+    agent = build_agent(fake, store, log_path=tmp_path / "ground.jsonl")
+
+    agent.invoke(
+        {"messages": [HumanMessage(content="Where is my order?")]},
+        config={"configurable": {"thread_id": "t-ground"}},
+    )
+
+    sys_msg = str(fake.received_messages[0][0].content).lower()
+    assert "never invent an order id" in sys_msg
+    assert "another customer" in sys_msg
+    assert "ticket id" in sys_msg
+    assert "english, urdu, or roman urdu" in sys_msg

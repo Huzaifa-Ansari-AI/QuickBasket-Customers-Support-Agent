@@ -6,10 +6,11 @@ import json
 import os
 import re
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -141,6 +142,14 @@ def create_app(
             allow_methods=["GET", "POST", "OPTIONS"],
             allow_headers=["Content-Type"],
         )
+
+    @application.middleware("http")
+    async def attach_request_id(request: Request, call_next: Any) -> Any:
+        raw_id = request.headers.get("x-request-id", "").strip()
+        req_id = raw_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", raw_id) else f"req-{uuid.uuid4().hex[:12]}"
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        return response
 
     @application.get("/health")
     def health() -> dict[str, str]:

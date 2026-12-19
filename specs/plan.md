@@ -149,7 +149,7 @@ Based on official Vercel FastAPI documentation:
 | **M2** Support Agent & Logs | `feature/02-agent-logs` | M1 | `TODO` |
 | **M3** Guardrails & Evals | `feature/03-guardrails` | M2 | `TODO` |
 | **M4** Ticket Triage (Bonus 1) | `bonus/triage` | M3 | `TODO` |
-| **M5** Client Change Card (Bonus 2) | `bonus/client-change` | M3 + Instructor Card | `BLOCKED` |
+| **M5** Client Change Card (Bonus 2) | `bonus/client-change` | M3, M6, M7, M10 | `IN_PROGRESS` |
 | **M6** FastAPI Backend (Bonus 3) | `bonus/backend-api` | M3 (and M4) | `TODO` |
 | **M7** Web Frontend (Bonus 4) | `bonus/frontend` | M6 | `TODO` |
 | **M8** LangSmith Tracing (Bonus 5) | `bonus/langsmith` | M3 | `TODO` |
@@ -168,4 +168,4 @@ Based on official Vercel FastAPI documentation:
 | LangChain 1.x middleware parameter mismatch | Runtime `TypeError` | Inspect installed `langchain.agents.middleware` signatures in M0/M2 before implementation; write unit tests in `tests/test_guardrails.py`. |
 | Free-tier Gemini 429 rate limits during `evals` | Eval run aborts or scores inaccurately | Use `InMemoryRateLimiter` configured from `REQUESTS_PER_MINUTE` + model retries; run `evals` only at milestone sign-off. |
 | Vercel read-only filesystem & ephemeral state | Crash writing `logs/copilot.jsonl` or lost HITL state | Detect Vercel/read-only FS and redirect logs to `/tmp`; document single-instance ephemeral state clearly without claiming cross-instance persistence. |
-| Missing instructor Change Card for M5 | Cannot invent refund changes | Mark M5 `BLOCKED` until user provides the Change Card; keep M5 workflow ready. |
+| Self-defined M5 Change Card | User-authorized `CC-01`–`CC-09` documented and verified | Preserve `R7`–`R14` and `G1`–`G10` strictly; focus improvements on UX, grounding, reliability, and accessibility. |

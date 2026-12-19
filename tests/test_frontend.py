@@ -54,3 +54,27 @@ def test_UI_4a_api_routes_take_precedence_over_static_mount(tmp_path: Path) -> N
     chat = client.post("/chat", json={"thread_id": "ui-1", "message": "Where is QB-1005?"})
     assert chat.status_code == 200
     assert "QB-1005" in chat.json()["reply"]
+
+
+def test_CC_1_and_CC_8_ui_accessibility_and_modern_patterns() -> None:
+    """Frontend uses native dialog, accessible table regions, reduced-motion, and no secrets (CC-01..CC-09)."""
+    html = (PUBLIC_DIR / "index.html").read_text(encoding="utf-8")
+    css = (PUBLIC_DIR / "styles.css").read_text(encoding="utf-8")
+    js = (PUBLIC_DIR / "app.js").read_text(encoding="utf-8")
+
+    assert "<dialog" in html
+    assert 'role="dialog"' not in html
+    assert 'aria-modal=' not in html
+    assert 'role="region"' in html
+    assert 'tabindex="0"' in html
+    assert 'id="ticket-search"' in html
+    assert 'id="ticket-priority-filter"' in html
+
+    assert "prefers-reduced-motion" in css
+    assert ":focus-visible" in css
+    assert "overscroll-behavior: contain" in css
+    assert "@container" in css
+
+    assert "showModal" in js
+    assert "retry" in js.lower()
+    assert "localhost" not in js.lower()

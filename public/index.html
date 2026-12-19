@@ -7,9 +7,11 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">QB</span>
+      <span class="brand-badge" aria-hidden="true">QB</span>
       <div>
         <h1>QuickBasket Support Copilot</h1>
         <p class="subtitle">Karachi Grocery &amp; Home Store &middot; AI Support &amp; Staff Approval Console</p>
@@ -20,8 +22,13 @@
     </div>
   </header>
 
-  <main class="layout">
-    <section class="panel chat-panel" aria-label="Customer Support Chat">
+  <nav class="mobile-tabs" aria-label="Workspace View">
+    <button type="button" class="tab-btn is-active" data-tab="chat" aria-pressed="true">Customer Chat</button>
+    <button type="button" class="tab-btn" data-tab="staff" aria-pressed="false">Staff Dashboard</button>
+  </nav>
+
+  <main id="main-content" class="layout">
+    <section id="chat-section" class="panel chat-panel" aria-label="Customer Support Chat">
       <div class="panel-header">
         <div>
           <h2>Customer Chat</h2>
@@ -30,28 +37,50 @@
         <button id="new-chat-btn" type="button" class="btn btn-secondary">New Chat</button>
       </div>
 
+      <div id="chat-welcome" class="welcome-box">
+        <p class="welcome-title">Try a sample customer inquiry:</p>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-prompt="Where is my order QB-1005?">Where is my order QB-1005?</button>
+          <button type="button" class="chip-btn" data-prompt="Do you sell LED bulbs?">Do you sell LED bulbs?</button>
+          <button type="button" class="chip-btn" data-prompt="My milk F-102 in order QB-1001 is expired, please refund it.">Refund expired milk (QB-1001)</button>
+        </div>
+      </div>
+
       <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
 
-      <div id="chat-status" class="chat-status" hidden></div>
+      <div id="chat-status" class="chat-status" role="status" aria-live="polite" hidden>
+        <span id="chat-status-text"></span>
+        <button id="retry-btn" type="button" class="btn btn-small btn-secondary" hidden>Retry</button>
+      </div>
 
-      <form id="chat-form" class="chat-form">
-        <label for="chat-input" class="sr-only">Customer message</label>
-        <input
-          id="chat-input"
-          type="text"
-          placeholder="Ask about an order (e.g. QB-1005), product, or refund..."
-          autocomplete="off"
-          required
-        >
+      <form id="chat-form" class="chat-form" novalidate>
+        <div class="input-col">
+          <label for="chat-input" class="sr-only">Customer message</label>
+          <input
+            id="chat-input"
+            type="text"
+            maxlength="1000"
+            placeholder="Ask about an order (e.g. QB-1005), product, or refund..."
+            autocomplete="off"
+            aria-describedby="chat-hint"
+            required
+          >
+          <div id="chat-hint" class="input-meta">
+            <span>English, Urdu, or Roman Urdu supported</span>
+            <span id="char-count">0 / 1000</span>
+          </div>
+        </div>
         <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
       </form>
     </section>
 
-    <section class="panel staff-panel" aria-label="Staff Operations Dashboard">
+    <section id="staff-section" class="panel staff-panel" aria-label="Staff Operations Dashboard">
       <div class="panel-header">
         <h2>Staff Dashboard</h2>
         <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
       </div>
+
+      <div id="staff-feedback" class="staff-feedback" role="status" aria-live="polite" hidden></div>
 
       <div class="metrics-grid" id="metrics-grid">
         <div class="metric-card"><span class="metric-label">Messages In</span><strong id="m-in">0</strong></div>
@@ -69,8 +98,22 @@
       </div>
 
       <div class="subpanel">
-        <h3>Support Tickets</h3>
-        <div class="table-wrap">
+        <div class="subpanel-head">
+          <h3 id="tickets-heading">Support Tickets</h3>
+          <div class="filter-bar">
+            <label for="ticket-search" class="sr-only">Search tickets</label>
+            <input id="ticket-search" type="search" placeholder="Search tickets or order ID...">
+            <label for="ticket-priority-filter" class="sr-only">Filter by priority</label>
+            <select id="ticket-priority-filter">
+              <option value="all">All priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="tickets-heading" class="table-wrap table-tickets">
           <table>
             <thead>
               <tr><th>ID</th><th>Priority</th><th>Category</th><th>Order</th><th>Summary</th></tr>
@@ -81,8 +124,8 @@
       </div>
 
       <div class="subpanel">
-        <h3>Issued Refunds</h3>
-        <div class="table-wrap">
+        <h3 id="refunds-heading">Issued Refunds</h3>
+        <div tabindex="0" role="region" aria-labelledby="refunds-heading" class="table-wrap table-refunds">
           <table>
             <thead>
               <tr><th>ID</th><th>Order</th><th>SKU</th><th>Reason</th><th>Amount (Rs)</th></tr>
@@ -93,6 +136,18 @@
       </div>
     </section>
   </main>
+
+  <dialog id="approve-dialog" aria-labelledby="approve-dialog-title" closedby="closerequest">
+    <h1 id="approve-dialog-title">Confirm Refund Approval</h1>
+    <p id="approve-dialog-summary" class="dialog-summary"></p>
+    <p class="dialog-note">Approving will immediately record this refund in the store and resume the customer chat.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" class="btn btn-primary">Confirm Approval</button>
+    </form>
+  </dialog>
+
+  <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
 
   <script src="/app.js" type="module"></script>
 </body>

@@ -198,3 +198,55 @@ def test_API_4_triage_endpoint(tmp_path: Path) -> None:
     data = resp.json()
     assert data["priority"] == "urgent"
     assert data["needs_human"] is True
+
+
+def test_CC_6a_pending_approval_includes_eligible_refund_amount(tmp_path: Path) -> None:
+    """Pending refund approval payload includes calculated amount when eligible (CC-06)."""
+    fake = FakeChatModel(
+        responses=[
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "issue_refund",
+                        "args": {"order_id": "QB-1001", "sku": "F-102", "reason": "expired"},
+                        "id": "cc_r1",
+                    }
+                ],
+            )
+        ]
+    )
+    client = _make_client(fake, tmp_path)
+
+    resp = client.post("/chat", json={"thread_id": "cc-t1", "message": "Refund milk QB-1001"})
+    assert resp.status_code == 200
+    pending = resp.json()["pending_approval"]
+    assert pending is not None
+    assert pending["amount"] == 520
+
+
+def test_CC_6b_reject_requires_meaningful_reason(tmp_path: Path) -> None:
+    """POST /approve with decision=reject requires a meaningful reason >= 3 chars (CC-06)."""
+    fake = FakeChatModel(responses=[])
+    client = _make_client(fake, tmp_path)
+
+    for bad_reason in ("", "  ", "no"):
+        resp = client.post(
+            "/approve",
+            json={"thread_id": "cc-t2", "decision": "reject", "reason": bad_reason},
+        )
+        assert resp.status_code == 422
+
+
+def test_CC_7_responses_include_x_request_id_header(tmp_path: Path) -> None:
+    """API responses include an opaque X-Request-ID correlation header (CC-07)."""
+    fake = FakeChatModel(responses=[AIMessage(content="Hello!")])
+    client = _make_client(fake, tmp_path)
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.headers.get("x-request-id")
+
+    chat = client.post("/chat", json={"thread_id": "cc-t3", "message": "Hi"})
+    assert chat.status_code == 200
+    assert chat.headers.get("x-request-id")

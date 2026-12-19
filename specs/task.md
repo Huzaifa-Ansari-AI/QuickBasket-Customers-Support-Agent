@@ -15,7 +15,7 @@
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `DONE` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `DONE` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `DONE` |
-| M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3 + Instructor Card | `BLOCKED` |
+| M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3, M6, M7, M10 | `IN_PROGRESS` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `DONE` |
@@ -71,13 +71,15 @@
 | M4-T03 | Add `triage` command to `copilot/cli.py` and triage score support to `evals/run_evals.py` | R19, G11 | M4-T02 | `copilot/cli.py`, `evals/run_evals.py` | `test_R19_cli_triage` | `DONE` |
 | M4-T04 | Verify tests, update spec/tasks, and merge `bonus/triage` | R19–R23 | M4-T03 | `specs/04-triage/*`, `specs/task.md` | All `tests/test_triage.py` pass | `DONE` |
 
-### Milestone M5 — Client Change Card (`specs/05-client-change-card/`) — BLOCKED
+### Milestone M5 — Self-Defined Client Change Card (`specs/05-client-change-card/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M5-T01 | Receive & document instructor Change Card in `specs/05-client-change-card/spec.md` | Change Card | M3-T05 + External Card | `specs/05-client-change-card/spec.md` | Spec checklist | `BLOCKED` |
-| M5-T02 | Update impacted tests before changing code (document changed expectations) | Change Card | M5-T01 | `tests/test_store.py`, `tests/test_guardrails.py` | Failing tests for new rules | `BLOCKED` |
-| M5-T03 | Implement Change Card updates in `copilot/` and verify all guardrails still pass | Change Card, G1–G10 | M5-T02 | `copilot/store.py`, `data/policies.md` (if permitted) / prompt | All tests pass | `BLOCKED` |
-| M5-T04 | Verify regression suite, update changelog, and merge `bonus/client-change` | Change Card | M5-T03 | `specs/05-client-change-card/*`, `specs/task.md` | Full `pytest` green | `BLOCKED` |
+| M5-T01 | Author self-defined Client Change Card (`CC-01`–`CC-09`) in specs & plan | CC-01..CC-09 | M3, M6, M7, M10 | `specs/05-client-change-card/*`, `specs/spec.md`, `specs/plan.md`, `specs/task.md` | Spec checklist | `DONE` |
+| M5-T02 | Write TDD tests for `CC-01`–`CC-09` (grounding, approval amount, reject validation, `X-Request-ID`, UI) | CC-01..CC-09 | M5-T01 | `tests/test_agent.py`, `tests/test_api.py`, `tests/test_frontend.py` | `test_CC_*` | `DONE` |
+| M5-T03 | Implement backend grounding prompt, `pending_approval.amount`, reject validation, `X-Request-ID` | CC-03, CC-04, CC-06, CC-07 | M5-T02 | `copilot/agent.py`, `api/schemas.py`, `api/runtime.py`, `api/main.py` | `test_api.py`, `test_agent.py` | `DONE` |
+| M5-T04 | Build modern responsive Customer Chat & Staff Dashboard UI (`public/`) | CC-01, CC-02, CC-05, CC-06, CC-08, CC-09 | M5-T03 | `public/index.html`, `public/styles.css`, `public/app.js` | `test_frontend.py`, `node --check` | `DONE` |
+| M5-T05 | Run full offline `pytest` suite and verify Vercel Preview deployment | CC-01..CC-09 | M5-T04 | `specs/05-client-change-card/tasks.md` | Full `pytest` + Preview | `DONE` |
+| M5-T06 | Update docs, push `bonus/client-change`, verify CI, and merge PR | CC-01..CC-09 | M5-T05 | `README.md`, `specs/05-client-change-card/*`, `specs/task.md` | CI green; PR merge pending | `IN_PROGRESS` |
 
 ### Milestone M6 — FastAPI Backend (`specs/06-backend-api/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

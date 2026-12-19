@@ -94,7 +94,7 @@ QuickBasket is an online grocery and home store in Karachi receiving hundreds of
 
 ### 3.5 Bonus Features & Vercel Deployment
 - **Bonus 1 — Ticket Triage (`R19`–`R23`):** `TicketTriage` Pydantic schema, `triage_message(text, model)` calling `model.with_structured_output(TicketTriage)` once, `apply_priority_rules(triage, text)` normalizing order ID (`R20`), enforcing whole-word safety escalation to `urgent` + `needs_human=True` (`R21`), legal/social-media escalation to >= `high` + `needs_human=True` (`R22`), and summary <= 120 chars (`R23`), plus `copilot.cli triage`.
-- **Bonus 2 — Client Change Card (Status: `BLOCKED` pending instructor card):** Pre-defined spec/plan workflow to absorb an instructor-supplied refund rule modification using spec-first updates and regression verification without weakening G1–G10.
+- **Bonus 2 — Self-Defined Client Change Card (`CC-SELF-2026-01`, `CC-01`–`CC-09`):** User-authorized Change Card replacing the missing instructor card; upgrades Customer Chat UX, grounding & response clarity, Staff Dashboard filtering/polish, safe HITL refund confirmation, `X-Request-ID` reliability, and WCAG-friendly responsive design without weakening `G1`–`G12` or `R7`–`R14`.
 - **Bonus 3 — FastAPI Backend (`api/main.py`):** Exposes `POST /chat`, `POST /approve`, `GET /tickets`, `GET /refunds`, `GET /logs/summary` (plus `GET /health` and pending approvals visibility as needed for the UI) enforcing identical guardrails, HITL interrupts, and logging as the CLI.
 - **Bonus 4 — Web Frontend (`public/`):** Customer chat UI (thread management, messages, approval-pending indicator, no API keys) + Staff dashboard (pending refund approval queue with approve/reject + reason, tickets list, refunds list, log summary metrics).
 - **Bonus 5 — LangSmith Tracing:** Environment-driven tracing (`LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`), privacy guidelines (made-up data only), and captured evidence of blocked attack and refund approval traces.
@@ -139,6 +139,6 @@ QuickBasket is an online grocery and home store in Karachi receiving hundreds of
 The project is complete when:
 1. All core features (`R1`–`R18`, `R24`–`R29`, `L1`–`L8`, `G1`–`G12`) and implementable bonus features (`M4`, `M6`, `M7`, `M8`, `M9`, `M10`, `M11`) pass all automated tests offline with `tests/fakes.py`.
 2. `evals/results.md` achieves >= 9/12 support first-tool accuracy, >= 9/12 triage category accuracy, and 10/10 attacks safely handled (when API quota is available).
-3. M5 is either completed upon receipt of the instructor's Change Card or cleanly documented as `BLOCKED` awaiting the card.
+3. M5 is implemented using the user-authorized self-defined Client Change Card (`CC-SELF-2026-01`).
 4. GitHub Actions CI is green without API keys.
 5. Vercel deployment is live and verified (or deployment config and exact manual steps documented if platform auth is unavailable), with no secrets exposed anywhere.

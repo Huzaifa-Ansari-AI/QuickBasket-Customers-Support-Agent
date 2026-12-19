@@ -60,7 +60,7 @@ Deployment guide is complete and accurate.
 
 ## Task M10-T04 — Deploy to Vercel, Verify Live App & Merge `deploy/vercel`
 
-Status: BLOCKED (Vercel CLI not authenticated, `VERCEL_TOKEN` unset, and `GOOGLE_API_KEY` not configured; manual steps documented in `deployment-guide.md`)
+Status: BLOCKED (Production URL https://quickbasket-huzaifa.vercel.app deployed; static, GET endpoints, /approve 409, and /chat jailbreak pass, but live LLM /chat & /triage return Gemini HTTP 402 Payment Required until Google AI Studio Prepay credits/Free Tier project key are updated)
 Requirements: DEP-6
 Dependencies: M10-T03
 

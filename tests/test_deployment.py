@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from google.genai.errors import ClientError
 from langchain_core.messages import AIMessage
 
 from api.main import app as default_app
@@ -208,6 +209,90 @@ def test_DEP_5b_unexpected_model_error_returns_safe_500(tmp_path: Path) -> None:
     body = resp.text
     assert "fake-secret-xyz" not in body
     assert "Traceback" not in body
+
+
+def test_DEP_5c_provider_402_payment_required_mapped_and_logged_safely(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Upstream 402 Payment Required maps to safe 503 JSON and logs sanitized stderr JSON."""
+
+    class BillingErrorModel(FakeChatModel):
+        def _next_response(self) -> Any:
+            raise ClientError(
+                402,
+                {
+                    "error": {
+                        "code": 402,
+                        "message": "Payment Required near AIzaSyDummySecret123456789012345678",
+                        "status": "PAYMENT_REQUIRED",
+                    }
+                },
+            )
+
+    app = create_app(
+        model=BillingErrorModel(responses=[]),
+        store=Store(data_dir=REPO_ROOT / "data", today="2026-12-21"),
+        log_path=tmp_path / "billing.jsonl",
+    )
+    client = TestClient(app)
+    capsys.readouterr()
+
+    chat_resp = client.post("/chat", json={"thread_id": "dep-402", "message": "Where is QB-1005?"})
+    assert chat_resp.status_code == 503
+    assert "402" in chat_resp.json()["detail"]
+    assert "AIza" not in chat_resp.text
+
+    triage_resp = client.post("/triage", json={"message": "Order QB-1005 is late"})
+    assert triage_resp.status_code == 503
+    assert "402" in triage_resp.json()["detail"]
+
+    err_lines = [line for line in capsys.readouterr().err.splitlines() if line.strip().startswith("{")]
+    assert len(err_lines) >= 2
+    parsed = [json.loads(line) for line in err_lines]
+    assert any(
+        item.get("event") == "api_error"
+        and item.get("endpoint") == "/chat"
+        and item.get("provider_status") == 402
+        for item in parsed
+    )
+    assert any(
+        item.get("event") == "api_error"
+        and item.get("endpoint") == "/triage"
+        and item.get("provider_status") == 402
+        for item in parsed
+    )
+    for item in parsed:
+        assert "AIza" not in json.dumps(item)
+        assert "Where is QB-1005?" not in json.dumps(item)
+
+    assert client.get("/logs/summary").json()["errors"] >= 2
+
+
+def test_DEP_5d_provider_429_rate_limit_mapped_safely(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Upstream 429 rate-limit maps to HTTP 429 without leaking raw provider payloads."""
+
+    class RateLimitModel(FakeChatModel):
+        def _generate(self, messages: Any, stop: Any = None, run_manager: Any = None, **kwargs: Any) -> Any:
+            raise ClientError(
+                429,
+                {"error": {"code": 429, "message": "Quota exceeded", "status": "RESOURCE_EXHAUSTED"}},
+            )
+
+    app = create_app(
+        model=RateLimitModel(responses=[]),
+        store=Store(data_dir=REPO_ROOT / "data", today="2026-12-21"),
+        log_path=tmp_path / "ratelimit.jsonl",
+    )
+    client = TestClient(app)
+    capsys.readouterr()
+
+    resp = client.post("/chat", json={"thread_id": "dep-429", "message": "Hi"})
+    assert resp.status_code == 429
+    assert "429" in resp.json()["detail"]
+    err_out = capsys.readouterr().err
+    assert '"provider_status": 429' in err_out
 
 
 def test_DEP_6_no_secrets_in_deployment_config_or_env_example() -> None:

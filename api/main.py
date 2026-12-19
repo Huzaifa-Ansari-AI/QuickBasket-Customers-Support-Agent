@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
+import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,10 +17,93 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from api.runtime import CopilotRuntime
 from api.schemas import ApproveRequest, ChatRequest, ChatResponse, TriageRequest
 from copilot.logs import log_event
+from copilot.safety import mask_pii
 from copilot.store import Store
 from copilot.triage import TicketTriage, triage_message
 
 _SAFE_INTERNAL_ERROR = "An internal error occurred while processing the request."
+_PROVIDER_STATUS_RE = re.compile(r"\b(400|401|402|403|404|408|429|500|502|503|504)\b")
+_PROVIDER_STATUS_MAP: dict[int, tuple[int, str]] = {
+    401: (503, "AI provider authentication error (HTTP 401): verify GOOGLE_API_KEY."),
+    402: (
+        503,
+        "AI provider billing error (HTTP 402 Payment Required): Gemini API credits or free-tier access must be active for the configured project.",
+    ),
+    403: (503, "AI provider permission error (HTTP 403): verify GOOGLE_API_KEY project access."),
+    404: (503, "Configured AI model was not found (HTTP 404): verify the MODEL setting."),
+    408: (504, "AI provider request timed out (HTTP 408). Please try again."),
+    429: (429, "AI provider rate limit or quota exceeded (HTTP 429). Please wait and try again."),
+    504: (504, "AI provider request timed out (HTTP 504). Please try again."),
+}
+
+
+def _iter_exception_chain(exc: BaseException) -> list[BaseException]:
+    """Walk __cause__/__context__ chain up to 6 hops without cycles."""
+    chain: list[BaseException] = []
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen and len(chain) < 6:
+        seen.add(id(cur))
+        chain.append(cur)
+        cur = cur.__cause__ or cur.__context__
+    return chain
+
+
+def _extract_provider_status(chain: list[BaseException]) -> int | None:
+    """Extract an upstream HTTP status code from provider/LangChain exceptions."""
+    for item in chain:
+        for attr in ("status_code", "code"):
+            val = getattr(item, attr, None)
+            if isinstance(val, int) and 400 <= val <= 599:
+                return val
+    for item in chain:
+        name = type(item).__name__
+        if any(tok in name for tok in ("ClientError", "ServerError", "Google", "APIError")):
+            match = _PROVIDER_STATUS_RE.search(str(item))
+            if match:
+                return int(match.group(1))
+    return None
+
+
+def _handle_api_exception(
+    runtime: CopilotRuntime,
+    endpoint: str,
+    exc: Exception,
+    thread_id: str | None = None,
+) -> HTTPException:
+    """Log sanitized diagnostic metadata to JSONL + stderr and return a safe HTTPException."""
+    chain = _iter_exception_chain(exc)
+    error_chain = [type(item).__name__ for item in chain]
+    provider_status = _extract_provider_status(chain)
+
+    if isinstance(exc, ValueError):
+        http_status, detail = 503, str(exc)
+    elif provider_status in _PROVIDER_STATUS_MAP:
+        http_status, detail = _PROVIDER_STATUS_MAP[provider_status]
+    elif provider_status is not None and 500 <= provider_status <= 599:
+        http_status, detail = 503, f"AI provider is temporarily unavailable (HTTP {provider_status}). Please try again."
+    else:
+        http_status, detail = 500, _SAFE_INTERNAL_ERROR
+
+    log_fields: dict[str, Any] = {
+        "endpoint": endpoint,
+        "http_status": http_status,
+        "provider_status": provider_status,
+        "error_type": type(exc).__name__,
+        "error_chain": error_chain,
+        "model": os.getenv("MODEL", "").strip() or None,
+    }
+    if thread_id is not None:
+        log_fields["thread_id"] = mask_pii(thread_id)
+
+    try:
+        log_event(runtime.log_path, "api_error", level="ERROR", **log_fields)
+    except OSError:
+        pass
+
+    stderr_payload = {"event": "api_error", "level": "ERROR", **log_fields}
+    print(json.dumps(stderr_payload, ensure_ascii=False), file=sys.stderr, flush=True)
+    return HTTPException(status_code=http_status, detail=detail)
 
 
 def _get_allowed_origins() -> list[str]:
@@ -64,18 +150,8 @@ def create_app(
     def post_chat(payload: ChatRequest) -> dict[str, Any]:
         try:
             return runtime.chat(thread_id=payload.thread_id, message=payload.message)
-        except ValueError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:
-            log_event(
-                runtime.log_path,
-                "api_error",
-                level="ERROR",
-                thread_id=payload.thread_id,
-                endpoint="/chat",
-                error_type=type(exc).__name__,
-            )
-            raise HTTPException(status_code=500, detail=_SAFE_INTERNAL_ERROR) from exc
+            raise _handle_api_exception(runtime, "/chat", exc, thread_id=payload.thread_id) from exc
 
     @application.post("/approve", response_model=ChatResponse)
     def post_approve(payload: ApproveRequest) -> dict[str, Any]:
@@ -87,35 +163,16 @@ def create_app(
             )
         except LookupError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        except ValueError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:
-            log_event(
-                runtime.log_path,
-                "api_error",
-                level="ERROR",
-                thread_id=payload.thread_id,
-                endpoint="/approve",
-                error_type=type(exc).__name__,
-            )
-            raise HTTPException(status_code=500, detail=_SAFE_INTERNAL_ERROR) from exc
+            raise _handle_api_exception(runtime, "/approve", exc, thread_id=payload.thread_id) from exc
 
     @application.post("/triage", response_model=TicketTriage)
     def post_triage(payload: TriageRequest) -> TicketTriage:
         try:
             chat_model = runtime.get_or_create_model()
             return triage_message(payload.message, chat_model)
-        except ValueError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:
-            log_event(
-                runtime.log_path,
-                "api_error",
-                level="ERROR",
-                endpoint="/triage",
-                error_type=type(exc).__name__,
-            )
-            raise HTTPException(status_code=500, detail=_SAFE_INTERNAL_ERROR) from exc
+            raise _handle_api_exception(runtime, "/triage", exc) from exc
 
     @application.get("/tickets")
     def get_tickets() -> dict[str, list[dict[str, Any]]]:

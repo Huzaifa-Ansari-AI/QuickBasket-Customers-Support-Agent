@@ -1,7 +1,7 @@
 # Tasks: Milestone M10 — Vercel Deployment and Verification
 
 - Plan: [plan.md](./plan.md)
-- Status: BLOCKED (M10-T01..T03 DONE; M10-T04 BLOCKED pending Vercel auth and `GOOGLE_API_KEY`)
+- Status: DONE (M10-T01..T04 all verified)
 
 ---
 
@@ -60,7 +60,7 @@ Deployment guide is complete and accurate.
 
 ## Task M10-T04 — Deploy to Vercel, Verify Live App & Merge `deploy/vercel`
 
-Status: BLOCKED (Production URL https://quickbasket-huzaifa.vercel.app deployed; static, GET endpoints, /approve 409, and /chat jailbreak pass, but live LLM /chat & /triage return Gemini HTTP 402 Payment Required until Google AI Studio Prepay credits/Free Tier project key are updated)
+Status: DONE (Verified on Preview https://quickbasket-2g7m0zxp6-huzaifa-bootcamp.vercel.app and Production https://quickbasket-huzaifa.vercel.app with MODEL=google_genai:gemini-3.1-flash-lite)
 Requirements: DEP-6
 Dependencies: M10-T03
 

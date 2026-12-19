@@ -20,7 +20,7 @@
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `DONE` |
 | M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `DONE` |
-| M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `BLOCKED` |
+| M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `DONE` |
 | M11 | Final Docs, Audit & Demo Prep | `docs/readme` | `specs/11-final-docs-audit/` | M0–M4, M6–M10 | `TODO` |
 
 ---
@@ -115,7 +115,7 @@
 | M10-T01 | Write deployment readiness tests (serverless log path fallback, CORS, health, entrypoint) | DEP1–DEP6 | M6-T04, M7-T04 | `tests/test_deployment.py` | `test_DEP_*` | `DONE` |
 | M10-T02 | Create `vercel.json`, verify `api/main.py` & `public/` CDN compatibility, update `api/runtime.py` | DEP1–DEP5 | M10-T01 | `vercel.json`, `api/runtime.py`, `api/main.py` | `tests/test_deployment.py` | `DONE` |
 | M10-T03 | Write Vercel deployment guide & env var reference (explicitly documenting stateless limitations) | DEP4, DEP6 | M10-T02 | `specs/10-vercel-deployment/deployment-guide.md` | Doc review | `DONE` |
-| M10-T04 | Deploy to Vercel and verify live `/health`, chat, approval, and dashboard (or record pending auth) | DEP6 | M10-T03 | `specs/10-vercel-deployment/tasks.md`, `specs/task.md` | Static/GET/guardrails live on `https://quickbasket-huzaifa.vercel.app`; LLM `/chat` & `/triage` blocked by Gemini `402 Payment Required` | `BLOCKED` |
+| M10-T04 | Deploy to Vercel and verify live `/health`, chat, approval, and dashboard (or record pending auth) | DEP6 | M10-T03 | `specs/10-vercel-deployment/tasks.md`, `specs/task.md` | Live Preview (`quickbasket-2g7m0zxp6-huzaifa-bootcamp.vercel.app`) & Production (`quickbasket-huzaifa.vercel.app`) verified | `DONE` |
 
 ### Milestone M11 — Final Docs, Audit & Demo Prep (`specs/11-final-docs-audit/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |

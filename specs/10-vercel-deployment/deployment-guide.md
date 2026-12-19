@@ -144,5 +144,9 @@ Also verify in browser DevTools:
 | `429` | `429 Too Many Requests` | Rate limit or daily quota exceeded. Lower `REQUESTS_PER_MINUTE` or wait and retry. |
 | `408` / `504` | `504 Gateway Timeout` | Upstream model call timed out. |
 
-**Production URL:** `https://quickbasket-huzaifa.vercel.app` (deployment project `huzaifa-bootcamp/quickbasket`).
+**Verified Deployments (`MODEL=google_genai:gemini-3.1-flash-lite`):**
+- **Production URL:** `https://quickbasket-huzaifa.vercel.app` (verified `/`, `/styles.css`, `/app.js`, `/health`, `/tickets`, `/refunds`, `/approvals/pending`, `/logs/summary`, `/chat`, `/triage`, guardrails, `/approve` 409)
+- **Preview URL:** `https://quickbasket-2g7m0zxp6-huzaifa-bootcamp.vercel.app` (`dpl_Ezo3DXKN3WZkANg6WeRMj1EYY6fQ`, also verified full HITL refund approval flow `RF-0001` and grounding)
+- **Resolved `402` Incident:** Previous `HTTP 402 Payment Required` on `gemini-3.5-flash-lite` was caused by a depleted Prepay billing account key; rotating `GOOGLE_API_KEY` and setting `MODEL=google_genai:gemini-3.1-flash-lite` restored `HTTP 200` Gemini responses.
+
 

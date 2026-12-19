@@ -15,7 +15,8 @@ Write 2 or 3 lines.
 - [ ] Bonus: backend (FastAPI)
 - [ ] Bonus: frontend
 - [ ] Bonus: tracing (LangSmith)
-- [ ] Bonus: GitHub test check
+- [x] Bonus: GitHub test check
+- [x] Bonus: Vercel deployment (`https://quickbasket-huzaifa.vercel.app`)
 
 ## How to run it
 Write the commands here.

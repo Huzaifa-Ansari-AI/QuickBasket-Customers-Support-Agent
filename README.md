@@ -32,3 +32,6 @@ Support: first tool _ / 12 (triage _ / 12 if built) · Attacks handled safely: _
 
 ## Made by
 Your name, roll no. SMIT BootCamp 8.0
+
+## Phase 2 Roadmap (Planned — Not Yet Implemented)
+Phase 2 extends this repository into an authenticated customer-facing AI support platform using **Pinecone Serverless** (help-center RAG over `data/help/`), **Neon PostgreSQL** (durable tickets, refunds, sessions, rate limits, and LangGraph checkpoints), and **Vercel** deployment. See [architecture-decisions.md](./specs/phase-2/architecture-decisions.md), [specs/spec.md](./specs/spec.md), [specs/plan.md](./specs/plan.md), and [specs/task.md](./specs/task.md).

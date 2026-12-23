@@ -13,7 +13,13 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 
 from copilot.agent import _extract_text, build_agent
-from copilot.config import get_model
+from copilot.config import (
+    get_embeddings,
+    get_model,
+    get_pinecone_index,
+    get_pinecone_namespace,
+)
+from copilot.knowledge import build_index
 from copilot.logs import log_event, summarize_logs
 from copilot.store import Store
 from copilot.triage import triage_message
@@ -185,6 +191,17 @@ def build_parser() -> argparse.ArgumentParser:
     triage_parser = subparsers.add_parser("triage", help="Triage a single customer message")
     triage_parser.add_argument("message", help="Customer message to triage")
 
+    rebuild_parser = subparsers.add_parser(
+        "rebuild-index",
+        help="Rebuild the Pinecone help-center knowledge base namespace idempotently",
+    )
+    rebuild_parser.add_argument("--folder", default="data/help", help="Help Markdown folder")
+    rebuild_parser.add_argument(
+        "--namespace",
+        default=None,
+        help="Pinecone namespace (defaults to PINECONE_NAMESPACE env var)",
+    )
+
     return parser
 
 
@@ -201,6 +218,27 @@ def _run_triage(message: str) -> int:
     return 0
 
 
+def _run_rebuild_index(folder: str, namespace: str | None) -> int:
+    """Rebuild the Pinecone help-center index idempotently (K5)."""
+    try:
+        embeddings = get_embeddings()
+        index = get_pinecone_index()
+        target_ns = namespace or get_pinecone_namespace()
+        stats = build_index(index=index, embeddings=embeddings, namespace=target_ns, folder=folder)
+    except ValueError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        print(f"Index rebuild failed: {type(exc).__name__}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Rebuilt namespace '{target_ns}': "
+        f"{stats['pages']} pages, {stats['chunks']} chunks."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     parser = build_parser()
@@ -208,6 +246,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "triage":
         return _run_triage(args.message)
+    if args.command == "rebuild-index":
+        return _run_rebuild_index(args.folder, args.namespace)
 
     log_path = Path(args.log_path)
 

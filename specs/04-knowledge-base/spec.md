@@ -3,7 +3,7 @@
 - Milestone: `P2-M04` (`04-knowledge-base`)
 - Branch: `feature/04-knowledge-base`
 - Dependencies: `P2-M00`
-- Status: TODO
+- Status: DONE (offline unit & CLI tests passing; live Pinecone rebuild pending API key)
 
 ## 1. Rules (`K1`–`K8`, `ADR-01`, `ADR-05`)
 - **K1:** Load 20 `.md` pages from `data/help/` (`file`, `title` from `# ` heading).

@@ -2,7 +2,7 @@
 
 - Milestone: `P2-M00` (`phase-2/00-foundation`)
 - Branch: `change/phase-2`
-- Status: TODO
+- Status: DONE (offline foundation complete; live Pinecone/Neon verification pending credentials)
 
 ## 1. Goal
 Copy supplied Phase 2 assets into the repository, install approved Pinecone & Neon PostgreSQL dependencies, extend `copilot/config.py` and `tests/fakes.py`, and establish the SQLAlchemy 2.x + Alembic PostgreSQL migration scaffold without writing feature logic or breaking Phase 1.

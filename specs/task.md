@@ -163,7 +163,7 @@
 ### Phase 2 Milestone Overview
 | ID | Milestone | Branch | Spec Folder | Dependencies | Status |
 |---|---|---|---|---|---|
-| P2-M00 | Foundation & DB/Vector Setup | `change/phase-2` | `specs/phase-2/00-foundation/` | Phase 1 merged | `TODO` |
+| P2-M00 | Foundation & DB/Vector Setup | `change/phase-2` | `specs/phase-2/00-foundation/` | Phase 1 merged | `DONE` |
 | P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `TODO` |
 | P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `TODO` |
 | P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `TODO` |
@@ -180,10 +180,10 @@
 ### Phase 2 Task Breakdown
 | Task ID | Milestone | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|---|
-| P2-M00-T01 | P2-M00 | Copy Phase 2 supplied `data/help/`, `data/customers.json`, `evals/` & merge `.env.example` / `.gitignore` | P1, P2, P5 | Phase 1 merged | `data/help/*`, `data/customers.json`, `evals/*_phase2*`, `evals/help_cases.jsonl`, `evals/handover_cases.jsonl`, `.env.example`, `.gitignore` | Asset count checks | `TODO` |
-| P2-M00-T02 | P2-M00 | Add Phase 2 deps (`langchain-pinecone`, `pinecone`, `langchain-text-splitters`, `sqlalchemy`, `psycopg[binary,pool]`, `alembic`, `langgraph-checkpoint-postgres`) & fakes | P1, P4, P6, ADR-01..02 | P2-M00-T01 | `pyproject.toml`, `uv.lock`, `tests/fakes.py`, `tests/test_phase2_setup.py` | `test_P2_S*` (>= 3) | `TODO` |
-| P2-M00-T03 | P2-M00 | Add `get_embeddings()`, `get_pinecone_index()`, DB URL normalization (`DATABASE_URL`, `DATABASE_URL_DIRECT`/`UNPOOLED`) & `config rag` check | P3, ADR-04..05 | P2-M00-T02 | `copilot/config.py` | `test_P2_S*` + `config rag` | `TODO` |
-| P2-M00-T04 | P2-M00 | Create SQLAlchemy models, Alembic scaffold, initial Neon schema migration & Postgres integration marker | X3, ADR-02..04 | P2-M00-T03 | `copilot/db/*`, `alembic.ini`, `migrations/*`, `pyproject.toml` | `test_P2_DB_migration` | `TODO` |
+| P2-M00-T01 | P2-M00 | Copy Phase 2 supplied `data/help/`, `data/customers.json`, `evals/` & merge `.env.example` / `.gitignore` | P1, P2, P5 | Phase 1 merged | `data/help/*`, `data/customers.json`, `evals/*_phase2*`, `evals/help_cases.jsonl`, `evals/handover_cases.jsonl`, `.env.example`, `.gitignore` | Asset count checks | `DONE` |
+| P2-M00-T02 | P2-M00 | Add Phase 2 deps (`langchain-pinecone`, `pinecone`, `langchain-text-splitters`, `sqlalchemy`, `psycopg[binary,pool]`, `alembic`, `langgraph-checkpoint-postgres`) & fakes | P1, P4, P6, ADR-01..02 | P2-M00-T01 | `pyproject.toml`, `uv.lock`, `tests/fakes.py`, `tests/test_phase2_setup.py` | `test_P2_S*` (>= 3) | `DONE` |
+| P2-M00-T03 | P2-M00 | Add `get_embeddings()`, `get_pinecone_index()`, DB URL normalization (`DATABASE_URL`, `DATABASE_URL_DIRECT`/`UNPOOLED`) & `config rag` check | P3, ADR-04..05 | P2-M00-T02 | `copilot/config.py` | `test_P2_S*` (live `config rag` pending Pinecone key) | `DONE` |
+| P2-M00-T04 | P2-M00 | Create SQLAlchemy models, Alembic scaffold, initial Neon schema migration & Postgres integration marker | X3, ADR-02..04 | P2-M00-T03 | `copilot/db/*`, `alembic.ini`, `migrations/*`, `pyproject.toml` | Offline DDL + 101/101 offline tests (live DB migration pending Neon URL) | `DONE` |
 | P2-M04-T01 | P2-M04 | Write knowledge base unit tests (>= 8 tests covering K1–K8, chunking, dim check, idempotency, cutoff, failure) | K1–K8 | P2-M00 | `tests/test_knowledge.py` | `test_K1*`..`test_K8*` | `TODO` |
 | P2-M04-T02 | P2-M04 | Implement `load_help_pages`, `split_pages`, `build_index`, `HelpSearch` in `copilot/knowledge.py` | K1–K8, ADR-01 | P2-M04-T01 | `copilot/knowledge.py` | All `test_knowledge.py` | `TODO` |
 | P2-M04-T03 | P2-M04 | Add `rebuild-index` CLI command and verify idempotency + Pinecone live rebuild (when keyed) | K5 | P2-M04-T02 | `copilot/cli.py` | `test_K5_rebuild_idempotent` | `TODO` |

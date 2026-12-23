@@ -149,7 +149,7 @@ Based on official Vercel FastAPI documentation:
 | **M2** Support Agent & Logs | `feature/02-agent-logs` | M1 | `TODO` |
 | **M3** Guardrails & Evals | `feature/03-guardrails` | M2 | `TODO` |
 | **M4** Ticket Triage (Bonus 1) | `bonus/triage` | M3 | `TODO` |
-| **M5** Client Change Card (Bonus 2) | `bonus/client-change` | M3, M6, M7, M10 | `IN_PROGRESS` |
+| **M5** Client Change Card (Bonus 2) | `bonus/client-change` | M3, M6, M7, M10 | `DONE` |
 | **M6** FastAPI Backend (Bonus 3) | `bonus/backend-api` | M3 (and M4) | `TODO` |
 | **M7** Web Frontend (Bonus 4) | `bonus/frontend` | M6 | `TODO` |
 | **M8** LangSmith Tracing (Bonus 5) | `bonus/langsmith` | M3 | `TODO` |

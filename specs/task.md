@@ -15,13 +15,13 @@
 | M2 | Support Chat Agent & Logs | `feature/02-agent-logs` | `specs/02-agent-logs/` | M1 | `DONE` |
 | M3 | Guardrails & Evals | `feature/03-guardrails` | `specs/03-guardrails/` | M2 | `DONE` |
 | M4 | Ticket Triage (Bonus 1) | `bonus/triage` | `specs/04-triage/` | M3 | `DONE` |
-| M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3, M6, M7, M10 | `IN_PROGRESS` |
+| M5 | Client Change Card (Bonus 2) | `bonus/client-change` | `specs/05-client-change-card/` | M3, M6, M7, M10 | `DONE` |
 | M6 | FastAPI Backend (Bonus 3) | `bonus/backend-api` | `specs/06-backend-api/` | M3, M4 | `DONE` |
 | M7 | Frontend UI & Dashboard (Bonus 4) | `bonus/frontend` | `specs/07-frontend/` | M6 | `DONE` |
 | M8 | LangSmith Tracing (Bonus 5) | `bonus/langsmith` | `specs/08-langsmith-tracing/` | M3 | `DONE` |
 | M9 | GitHub Actions CI (Bonus 6) | `ci/github-actions` | `specs/09-github-actions/` | M0 | `DONE` |
 | M10 | Vercel Deployment | `deploy/vercel` | `specs/10-vercel-deployment/` | M6, M7 | `DONE` |
-| M11 | Final Docs, Audit & Demo Prep | `docs/readme` | `specs/11-final-docs-audit/` | M0–M4, M6–M10 | `TODO` |
+| M11 | Final Docs, Audit & Demo Prep | `docs/readme` | `specs/11-final-docs-audit/` | M0–M4, M6–M10 | `IN_PROGRESS` |
 
 ---
 
@@ -79,7 +79,7 @@
 | M5-T03 | Implement backend grounding prompt, `pending_approval.amount`, reject validation, `X-Request-ID` | CC-03, CC-04, CC-06, CC-07 | M5-T02 | `copilot/agent.py`, `api/schemas.py`, `api/runtime.py`, `api/main.py` | `test_api.py`, `test_agent.py` | `DONE` |
 | M5-T04 | Build modern responsive Customer Chat & Staff Dashboard UI (`public/`) | CC-01, CC-02, CC-05, CC-06, CC-08, CC-09 | M5-T03 | `public/index.html`, `public/styles.css`, `public/app.js` | `test_frontend.py`, `node --check` | `DONE` |
 | M5-T05 | Run full offline `pytest` suite and verify Vercel Preview deployment | CC-01..CC-09 | M5-T04 | `specs/05-client-change-card/tasks.md` | Full `pytest` + Preview | `DONE` |
-| M5-T06 | Update docs, push `bonus/client-change`, verify CI, and merge PR | CC-01..CC-09 | M5-T05 | `README.md`, `specs/05-client-change-card/*`, `specs/task.md` | CI green; PR merge pending | `IN_PROGRESS` |
+| M5-T06 | Update docs, push `bonus/client-change`, verify CI, and merge PR | CC-01..CC-09 | M5-T05 | `README.md`, `specs/05-client-change-card/*`, `specs/task.md` | CI green & merged (`093e990`) | `DONE` |
 
 ### Milestone M6 — FastAPI Backend (`specs/06-backend-api/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
@@ -122,10 +122,10 @@
 ### Milestone M11 — Final Docs, Audit & Demo Prep (`specs/11-final-docs-audit/`)
 | Task ID | Title | Rules | Dependencies | Expected Files | Tests | Status |
 |---|---|---|---|---|---|---|
-| M11-T01 | Complete `README.md` with features, commands, guardrails, eval scores, and Vercel URL | DOC1 | M0–M10 | `README.md` | Doc checklist | `TODO` |
-| M11-T02 | Run full security & repo hygiene audit (scan for `AIza`, `.env`, `.venv`, `logs/`, unmasked PII) | DOC2 | M11-T01 | Audit checklist | Zero secret findings | `TODO` |
-| M11-T03 | Verify fresh-clone install & full offline `pytest` suite on `main` | DOC3 | M11-T02 | `specs/11-final-docs-audit/tasks.md`, `specs/task.md` | Full suite green | `TODO` |
-| M11-T04 | Prepare desk-demo walkthrough & rule-to-test-to-code reference | DOC4 | M11-T03 | `specs/11-final-docs-audit/demo-guide.md` | Ready for evaluation | `TODO` |
+| M11-T01 | Complete `README.md` with features, commands, guardrails, eval scores, and Vercel URL | DOC1 | M0–M10 | `README.md` | Doc checklist | `DONE` |
+| M11-T02 | Run full security & repo hygiene audit (scan for `AIza`, `.env`, `.venv`, `logs/`, unmasked PII) | DOC2 | M11-T01 | Audit checklist | Zero secret findings | `DONE` |
+| M11-T03 | Verify fresh-clone install & full offline `pytest` suite on `main` | DOC3 | M11-T02 | `specs/11-final-docs-audit/tasks.md`, `specs/task.md` | Full suite green (95/95) | `DONE` |
+| M11-T04 | Prepare desk-demo walkthrough & rule-to-test-to-code reference | DOC4 | M11-T03 | `specs/11-final-docs-audit/demo-guide.md` | Ready; PR merge pending | `IN_PROGRESS` |
 
 ---
 

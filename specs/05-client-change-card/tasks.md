@@ -1,7 +1,7 @@
 # Tasks: Milestone M5 — Self-Defined Client Change Card (`CC-SELF-2026-01`)
 
 - Plan: [plan.md](./plan.md)
-- Status: IN_PROGRESS (M5-T01..M5-T05 verified; M5-T06 awaiting PR merge on GitHub)
+- Status: DONE (M5-T01..M5-T06 all merged into `main`)
 
 ---
 
@@ -67,7 +67,7 @@ Done When: All local and Preview verifications pass.
 
 ## Task M5-T06 — Finalize Docs, Push PR, Verify CI & Merge `bonus/client-change`
 
-Status: IN_PROGRESS (pushed to `origin/bonus/client-change`; PR merge pending on GitHub)
+Status: DONE (Merged via PR #4 `093e990`)
 Requirements: CC-01..CC-09
 Dependencies: M5-T05
 Files: `README.md`, `specs/05-client-change-card/*`, `specs/task.md`

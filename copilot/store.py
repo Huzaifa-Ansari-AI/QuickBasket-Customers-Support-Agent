@@ -55,7 +55,12 @@ def _normalize_reason(reason: str) -> str:
 class Store:
     """Isolated QuickBasket store holding orders, products, tickets, and refunds."""
 
-    def __init__(self, data_dir: str | Path = "data", today: str | None = None) -> None:
+    def __init__(
+        self,
+        data_dir: str | Path = "data",
+        today: str | None = None,
+        repository: Any | None = None,
+    ) -> None:
         base_dir = Path(data_dir)
         orders_raw: list[dict[str, Any]] = json.loads(
             (base_dir / "orders.json").read_text(encoding="utf-8")
@@ -74,6 +79,7 @@ class Store:
 
         today_str = today if today is not None else store_today()
         self.today: date = date.fromisoformat(today_str)
+        self._refund_repository = repository
 
         self._tickets: list[dict[str, Any]] = []
         self._refunds: list[dict[str, Any]] = []
@@ -227,7 +233,19 @@ class Store:
         )
         norm_reason = _normalize_reason(reason)
 
-        refund_id = f"RF-{len(self._refunds) + 1:04d}"
+        if self._refund_repository is not None:
+            persisted = self._refund_repository.record_refund(
+                order_id=order["order_id"],
+                sku=matched_item["sku"],
+                reason=norm_reason,
+                amount=check["amount"],
+            )
+            if not persisted.get("ok"):
+                return persisted
+            refund_id = persisted["refund_id"]
+        else:
+            refund_id = f"RF-{len(self._refunds) + 1:04d}"
+
         self._refunded_keys.add((order["order_id"], matched_item["sku"].upper()))
         self._refunds.append(
             {

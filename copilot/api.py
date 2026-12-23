@@ -22,11 +22,11 @@ from copilot.logs import log_event
 from copilot.repositories import (
     InMemoryRateLimitRepository,
     InMemorySessionRepository,
-    InMemoryTicketRepository,
     RateLimitRepository,
     SessionRepository,
 )
 from copilot.store import Store
+from copilot.tickets import TicketDesk, detect_handover
 
 _LOGIN_ERROR = "Wrong customer ID or digits."
 _SAFE_CHAT_ERROR = "Sorry, something went wrong on our side. Please try again in a moment."
@@ -72,7 +72,7 @@ def create_customer_router(
     rate_limits: RateLimitRepository = (
         rate_limit_repo if rate_limit_repo is not None else InMemoryRateLimitRepository()
     )
-    ticket_desk = desk if desk is not None else InMemoryTicketRepository()
+    ticket_desk = desk if desk is not None else TicketDesk(log_path=log_path)
     active_store = store if store is not None else Store()
     lp = Path(log_path)
     msg_limit = max_messages if max_messages is not None else int(os.getenv("MAX_MESSAGES_PER_10_MIN", "20"))
@@ -148,6 +148,20 @@ def create_customer_router(
             )
 
         chat_id = (payload.chat_id or "").strip() or uuid.uuid4().hex[:8]
+        handover_reason = detect_handover(payload.message)
+        handover_note = ""
+        if handover_reason is not None:
+            ticket = ticket_desk.create(
+                customer_id=customer_id,
+                summary=payload.message[:200],
+                reason=handover_reason,
+                category="complaint" if handover_reason in ("safety", "legal") else "other",
+                priority="urgent" if handover_reason == "safety" else "high",
+            )
+            handover_note = (
+                f"\n\n[Ticket {ticket['ticket_id']} ({ticket.get('status', 'open')}): "
+                "Our team replies within 24 hours.]"
+            )
         try:
             reply = chat_once(
                 _get_agent(),
@@ -157,7 +171,7 @@ def create_customer_router(
                 log_path=lp,
             )
             return {
-                "reply": reply,
+                "reply": reply + handover_note,
                 "chat_id": chat_id,
                 "customer_id": customer_id,
             }

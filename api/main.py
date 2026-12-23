@@ -17,6 +17,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 
 from api.runtime import CopilotRuntime
 from api.schemas import ApproveRequest, ChatRequest, ChatResponse, TriageRequest
+from copilot.api import create_customer_router
 from copilot.logs import log_event
 from copilot.safety import mask_pii
 from copilot.store import Store
@@ -140,7 +141,7 @@ def create_app(
             allow_origins=allowed_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Content-Type"],
+            allow_headers=["Content-Type", "Authorization"],
         )
 
     @application.middleware("http")
@@ -198,6 +199,15 @@ def create_app(
     @application.get("/logs/summary")
     def get_logs_summary() -> dict[str, int]:
         return runtime.summary()
+
+    # Mount Phase 2 customer API under /api/* before the '/' static UI mount (ADR-07).
+    application.include_router(
+        create_customer_router(
+            model=model,
+            store=runtime.store,
+            log_path=runtime.log_path,
+        )
+    )
 
     public_dir = Path(__file__).resolve().parent.parent / "public"
     if public_dir.exists():

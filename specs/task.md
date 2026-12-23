@@ -165,7 +165,7 @@
 |---|---|---|---|---|---|
 | P2-M00 | Foundation & DB/Vector Setup | `change/phase-2` | `specs/phase-2/00-foundation/` | Phase 1 merged | `DONE` |
 | P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `DONE` |
-| P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `TODO` |
+| P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `DONE` |
 | P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `TODO` |
 | P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `TODO` |
 | P2-M08 | Guardrails & Phase 2 Evals | `feature/08-guardrails-evals` | `specs/08-guardrails-evals/` | P2-M07 | `TODO` |
@@ -187,9 +187,9 @@
 | P2-M04-T01 | P2-M04 | Write knowledge base unit tests (>= 8 tests covering K1–K8, chunking, dim check, idempotency, cutoff, failure) | K1–K8 | P2-M00 | `tests/test_knowledge.py` | 10 tests (`test_K1*`..`test_K8*`) | `DONE` |
 | P2-M04-T02 | P2-M04 | Implement `load_help_pages`, `split_pages`, `build_index`, `HelpSearch` in `copilot/knowledge.py` | K1–K8, ADR-01 | P2-M04-T01 | `copilot/knowledge.py` | All 10 `test_knowledge.py` | `DONE` |
 | P2-M04-T03 | P2-M04 | Add `rebuild-index` CLI command and verify idempotency + Pinecone live rebuild (when keyed) | K5 | P2-M04-T02 | `copilot/cli.py` | `test_K5_*` (live rebuild pending Pinecone key) | `DONE` |
-| P2-M05-T01 | P2-M05 | Write customer agent, login, session, isolation & API tests (>= 10 tests) | A1–A12 | P2-M04 | `tests/test_customer_agent.py`, `tests/test_customer_api.py` | `test_A1*`..`test_A12*` | `TODO` |
-| P2-M05-T02 | P2-M05 | Implement `load_customers`, `check_login`, `CustomerContext`, `CUSTOMER_TOOL_NAMES`, 8 tools & `build_customer_agent` with repository protocols | A3–A7, X1, X5 | P2-M05-T01 | `copilot/customer_agent.py`, `copilot/repositories.py` | `test_customer_agent.py` | `TODO` |
-| P2-M05-T03 | P2-M05 | Implement `copilot/api.py` (`/api/health`, `/api/login`, `/api/logout`, `/api/chat`, `/api/tickets`) with hashed DB sessions & mount into `api/main.py` | A1–A2, A8–A12, ADR-07..08 | P2-M05-T02 | `copilot/api.py`, `api/main.py` | `test_customer_api.py` | `TODO` |
+| P2-M05-T01 | P2-M05 | Write customer agent, login, session, isolation & API tests (>= 10 tests) | A1–A12 | P2-M04 | `tests/test_customer_agent.py`, `tests/test_customer_api.py` | 11 tests (`test_A1*`..`test_A12*`, `test_X2*`) | `DONE` |
+| P2-M05-T02 | P2-M05 | Implement `load_customers`, `check_login`, `CustomerContext`, `CUSTOMER_TOOL_NAMES`, 8 tools & `build_customer_agent` with repository protocols | A3–A7, X1, X5 | P2-M05-T01 | `copilot/customer_agent.py`, `copilot/repositories.py` | All 6 `test_customer_agent.py` | `DONE` |
+| P2-M05-T03 | P2-M05 | Implement `copilot/api.py` (`/api/health`, `/api/login`, `/api/logout`, `/api/chat`, `/api/tickets`) with hashed DB sessions & mount into `api/main.py` | A1–A2, A8–A12, ADR-07..08 | P2-M05-T02 | `copilot/api.py`, `api/main.py` | All 5 `test_customer_api.py` | `DONE` |
 | P2-M06-T01 | P2-M06 | Write ticket, handover, refund threshold, idempotency & PostgreSQL restart/concurrency tests (>= 12 tests) | T1–T13, X2–X4 | P2-M05 | `tests/test_tickets.py`, `tests/test_postgres_integration.py` | `test_T1*`..`test_T13*` | `TODO` |
 | P2-M06-T02 | P2-M06 | Implement `TicketDesk`, `REASONS`, `STATUSES`, `MOVES`, `detect_handover`, `approve_refund_ticket`, `reject_refund_ticket` & Postgres repositories | T1–T10, X2–X4, ADR-02 | P2-M06-T01 | `copilot/tickets.py`, `copilot/db/repositories.py`, `copilot/store.py` | `test_tickets.py` | `TODO` |
 | P2-M06-T03 | P2-M06 | Wire `PostgresSaver` checkpointer + `staff` CLI commands + new log events | T11–T13, ADR-03 | P2-M06-T02 | `copilot/cli.py`, `copilot/customer_agent.py`, `copilot/api.py` | `test_T11*`, integration tests | `TODO` |

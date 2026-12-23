@@ -3,7 +3,7 @@
 - Milestone: `P2-M05` (`05-customer-agent`)
 - Branch: `feature/05-customer-agent`
 - Dependencies: `P2-M04`
-- Status: TODO
+- Status: DONE
 
 ## 1. Rules (`A1`–`A12`, `X1`, `X5`, `ADR-07`–`ADR-08`)
 - **A1–A3:** Login with `customer_id` + last 4 phone digits (`data/customers.json`, 25 customers). Identical `401` `"Wrong customer ID or digits."` for unknown ID or wrong digits. High-entropy Bearer token stored SHA-256 hashed in session repository with expiration & revocation. Customer ID comes **exclusively** from `runtime.context.customer_id` via LangChain `ToolRuntime`.

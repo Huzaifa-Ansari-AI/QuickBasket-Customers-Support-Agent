@@ -88,6 +88,7 @@ def create_customer_router(
                 desk=ticket_desk,
                 customers=cust_map,
                 checkpointer=checkpointer,
+                rate_limit_repo=rate_limits,
                 log_path=lp,
             )
         return agent_holder["agent"]

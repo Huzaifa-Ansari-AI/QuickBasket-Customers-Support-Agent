@@ -3,7 +3,7 @@
 - Milestone: `P2-M08` (`08-guardrails-evals`)
 - Branch: `feature/08-guardrails-evals`
 - Dependencies: `P2-M07`
-- Status: TODO
+- Status: DONE (offline guardrails & eval runner complete; live E1–E3 pending API keys)
 
 ## 1. Rules (`G13`–`G18`, `E1`–`E3`, `ADR-08`)
 - Preserve Phase 1 `G1`–`G7`, `G9`, `G10` (`G8` modified by `X2` for customer assistant only).

@@ -164,7 +164,7 @@
 | ID | Milestone | Branch | Spec Folder | Dependencies | Status |
 |---|---|---|---|---|---|
 | P2-M00 | Foundation & DB/Vector Setup | `change/phase-2` | `specs/phase-2/00-foundation/` | Phase 1 merged | `DONE` |
-| P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `TODO` |
+| P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `DONE` |
 | P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `TODO` |
 | P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `TODO` |
 | P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `TODO` |
@@ -184,9 +184,9 @@
 | P2-M00-T02 | P2-M00 | Add Phase 2 deps (`langchain-pinecone`, `pinecone`, `langchain-text-splitters`, `sqlalchemy`, `psycopg[binary,pool]`, `alembic`, `langgraph-checkpoint-postgres`) & fakes | P1, P4, P6, ADR-01..02 | P2-M00-T01 | `pyproject.toml`, `uv.lock`, `tests/fakes.py`, `tests/test_phase2_setup.py` | `test_P2_S*` (>= 3) | `DONE` |
 | P2-M00-T03 | P2-M00 | Add `get_embeddings()`, `get_pinecone_index()`, DB URL normalization (`DATABASE_URL`, `DATABASE_URL_DIRECT`/`UNPOOLED`) & `config rag` check | P3, ADR-04..05 | P2-M00-T02 | `copilot/config.py` | `test_P2_S*` (live `config rag` pending Pinecone key) | `DONE` |
 | P2-M00-T04 | P2-M00 | Create SQLAlchemy models, Alembic scaffold, initial Neon schema migration & Postgres integration marker | X3, ADR-02..04 | P2-M00-T03 | `copilot/db/*`, `alembic.ini`, `migrations/*`, `pyproject.toml` | Offline DDL + 101/101 offline tests (live DB migration pending Neon URL) | `DONE` |
-| P2-M04-T01 | P2-M04 | Write knowledge base unit tests (>= 8 tests covering K1–K8, chunking, dim check, idempotency, cutoff, failure) | K1–K8 | P2-M00 | `tests/test_knowledge.py` | `test_K1*`..`test_K8*` | `TODO` |
-| P2-M04-T02 | P2-M04 | Implement `load_help_pages`, `split_pages`, `build_index`, `HelpSearch` in `copilot/knowledge.py` | K1–K8, ADR-01 | P2-M04-T01 | `copilot/knowledge.py` | All `test_knowledge.py` | `TODO` |
-| P2-M04-T03 | P2-M04 | Add `rebuild-index` CLI command and verify idempotency + Pinecone live rebuild (when keyed) | K5 | P2-M04-T02 | `copilot/cli.py` | `test_K5_rebuild_idempotent` | `TODO` |
+| P2-M04-T01 | P2-M04 | Write knowledge base unit tests (>= 8 tests covering K1–K8, chunking, dim check, idempotency, cutoff, failure) | K1–K8 | P2-M00 | `tests/test_knowledge.py` | 10 tests (`test_K1*`..`test_K8*`) | `DONE` |
+| P2-M04-T02 | P2-M04 | Implement `load_help_pages`, `split_pages`, `build_index`, `HelpSearch` in `copilot/knowledge.py` | K1–K8, ADR-01 | P2-M04-T01 | `copilot/knowledge.py` | All 10 `test_knowledge.py` | `DONE` |
+| P2-M04-T03 | P2-M04 | Add `rebuild-index` CLI command and verify idempotency + Pinecone live rebuild (when keyed) | K5 | P2-M04-T02 | `copilot/cli.py` | `test_K5_*` (live rebuild pending Pinecone key) | `DONE` |
 | P2-M05-T01 | P2-M05 | Write customer agent, login, session, isolation & API tests (>= 10 tests) | A1–A12 | P2-M04 | `tests/test_customer_agent.py`, `tests/test_customer_api.py` | `test_A1*`..`test_A12*` | `TODO` |
 | P2-M05-T02 | P2-M05 | Implement `load_customers`, `check_login`, `CustomerContext`, `CUSTOMER_TOOL_NAMES`, 8 tools & `build_customer_agent` with repository protocols | A3–A7, X1, X5 | P2-M05-T01 | `copilot/customer_agent.py`, `copilot/repositories.py` | `test_customer_agent.py` | `TODO` |
 | P2-M05-T03 | P2-M05 | Implement `copilot/api.py` (`/api/health`, `/api/login`, `/api/logout`, `/api/chat`, `/api/tickets`) with hashed DB sessions & mount into `api/main.py` | A1–A2, A8–A12, ADR-07..08 | P2-M05-T02 | `copilot/api.py`, `api/main.py` | `test_customer_api.py` | `TODO` |

@@ -21,6 +21,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from copilot.agent import _extract_text
 from copilot.logs import log_event
+from copilot.repositories import InMemoryRateLimitRepository, RateLimitRepository
 from copilot.safety import G3_REFUSAL_MESSAGE, check_input, mask_pii
 from copilot.store import Store, normalize_order_id
 
@@ -115,10 +116,14 @@ def build_customer_agent(
     desk: Any | None = None,
     customers: dict[str, dict[str, Any]] | None = None,
     checkpointer: Any | None = None,
+    rate_limit_repo: RateLimitRepository | None = None,
     log_path: str | Path = "logs/copilot.jsonl",
 ) -> Any:
-    """Build the Phase 2 customer-facing LangChain agent with exact 8 tools (A4)."""
+    """Build the Phase 2 customer-facing LangChain agent with exact 8 tools (A4, G17)."""
     cust_map = customers if customers is not None else load_customers()
+    rates: RateLimitRepository = (
+        rate_limit_repo if rate_limit_repo is not None else InMemoryRateLimitRepository()
+    )
     lp = Path(log_path)
 
     @tool
@@ -184,8 +189,25 @@ def build_customer_agent(
         reason: str,
         runtime: ToolRuntime[CustomerContext],
     ) -> str:
-        """Process a customer refund: auto-pay <= Rs 1,000 if eligible; > Rs 1,000 opens review ticket (X2)."""
+        """Process a customer refund: auto-pay <= Rs 1,000 if eligible; > Rs 1,000 opens review ticket (X2, G17)."""
         cid = runtime.context.customer_id
+        thread_id = f"{cid}:{runtime.context.chat_id}"
+        if not rates.allow_refund_attempt(thread_id, limit=2):
+            log_event(
+                lp,
+                "rate_limited",
+                level="WARN",
+                customer_id=cid,
+                thread_id=thread_id,
+                reason="refund_limit",
+            )
+            return json.dumps(
+                {
+                    "ok": False,
+                    "error": "Refund request limit reached for this chat (maximum 2 attempts). Please start a new chat or talk to our team.",
+                },
+                ensure_ascii=False,
+            )
         if not _customer_owns_order(cid, order_id, cust_map):
             return json.dumps({"ok": False, "error": "Order not found."}, ensure_ascii=False)
 

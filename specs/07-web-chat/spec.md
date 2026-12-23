@@ -3,7 +3,7 @@
 - Milestone: `P2-M07` (`07-web-chat`)
 - Branch: `feature/07-web-chat`
 - Dependencies: `P2-M06`
-- Status: TODO
+- Status: DONE
 
 ## 1. Rules (`W1`–`W8`, `ADR-07`)
 - Separate lightweight HTML/CSS/JS customer interface in `web/` served cleanly at `/customer/` without breaking Phase 1 staff UI at `/` or `/api/*`.

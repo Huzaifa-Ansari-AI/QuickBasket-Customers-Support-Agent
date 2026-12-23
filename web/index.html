@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBasket — Customer Support Chat</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="login-view" class="card login-card" aria-labelledby="login-heading">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">QB</span>
+          <div>
+            <h1 id="login-heading">QuickBasket Support</h1>
+            <p class="subtitle">Sign in to check your orders, policies, refunds, and tickets.</p>
+          </div>
+        </div>
+
+        <form id="login-form" class="stack" novalidate>
+          <div class="field">
+            <label for="customer-id">Customer ID</label>
+            <input
+              id="customer-id"
+              name="customer_id"
+              type="text"
+              placeholder="e.g. C-101"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="phone-last4">Last 4 digits of phone number</label>
+            <input
+              id="phone-last4"
+              name="last4"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="e.g. 4567"
+              autocomplete="one-time-code"
+              required
+            />
+          </div>
+          <p id="login-error" class="error-text" role="alert" hidden></p>
+          <button id="login-btn" type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+      </section>
+
+      <section id="app-view" class="app-grid" hidden>
+        <header class="topbar card">
+          <div class="brand">
+            <span class="brand-badge" aria-hidden="true">QB</span>
+            <div>
+              <h1>QuickBasket Customer Chat</h1>
+              <p id="customer-label" class="subtitle"></p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button id="human-btn" type="button" class="btn btn-secondary">Talk to a person</button>
+            <button id="new-chat-btn" type="button" class="btn btn-ghost">New chat</button>
+            <button id="logout-btn" type="button" class="btn btn-ghost">Log out</button>
+          </div>
+        </header>
+
+        <section class="card chat-panel" aria-label="Customer chat">
+          <div id="ticket-banner" class="ticket-banner" role="status" aria-live="polite" hidden></div>
+          <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation messages"></div>
+          <p id="typing-indicator" class="typing" aria-live="polite" hidden>QuickBasket is typing...</p>
+          <p id="chat-error" class="error-text" role="alert" hidden></p>
+
+          <form id="chat-form" class="composer" novalidate>
+            <label for="message-input" class="sr-only">Type your message</label>
+            <input
+              id="message-input"
+              type="text"
+              maxlength="1000"
+              placeholder="Ask about an order, delivery fee, refund, or product..."
+              autocomplete="off"
+              required
+            />
+            <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </section>
+
+        <aside class="card tickets-panel" aria-labelledby="tickets-heading">
+          <div class="panel-header">
+            <h2 id="tickets-heading">My Tickets</h2>
+            <button id="refresh-tickets-btn" type="button" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="tickets-list" class="tickets-list" aria-live="polite">
+            <p class="empty-state">No tickets yet.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

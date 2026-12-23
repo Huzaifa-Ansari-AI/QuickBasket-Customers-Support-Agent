@@ -209,6 +209,10 @@ def create_app(
         )
     )
 
+    web_dir = Path(__file__).resolve().parent.parent / "web"
+    if web_dir.exists():
+        application.mount("/customer", StaticFiles(directory=str(web_dir), html=True), name="customer_web")
+
     public_dir = Path(__file__).resolve().parent.parent / "public"
     if public_dir.exists():
         application.mount("/", StaticFiles(directory=str(public_dir), html=True), name="public")

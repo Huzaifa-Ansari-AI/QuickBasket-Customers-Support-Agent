@@ -167,7 +167,7 @@
 | P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `DONE` |
 | P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `DONE` |
 | P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `DONE` |
-| P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `TODO` |
+| P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `DONE` |
 | P2-M08 | Guardrails & Phase 2 Evals | `feature/08-guardrails-evals` | `specs/08-guardrails-evals/` | P2-M07 | `TODO` |
 | P2-B01 | Bonus 1: Streaming Chat | `bonus/phase2-streaming` | `specs/phase-2/bonuses/01-streaming/` | P2-M08 | `TODO` |
 | P2-B02 | Bonus 2: Staff Web Portal | `bonus/phase2-staff-web` | `specs/phase-2/bonuses/02-staff-web/` | P2-M08 | `TODO` |
@@ -193,9 +193,9 @@
 | P2-M06-T01 | P2-M06 | Write ticket, handover, refund threshold, idempotency & PostgreSQL restart/concurrency tests (>= 12 tests) | T1–T13, X2–X4 | P2-M05 | `tests/test_tickets.py`, `tests/test_postgres_integration.py` | 13 unit + 1 integration test | `DONE` |
 | P2-M06-T02 | P2-M06 | Implement `TicketDesk`, `REASONS`, `STATUSES`, `MOVES`, `detect_handover`, `approve_refund_ticket`, `reject_refund_ticket` & Postgres repositories | T1–T10, X2–X4, ADR-02 | P2-M06-T01 | `copilot/tickets.py`, `copilot/db/repositories.py`, `copilot/store.py`, `copilot/repositories.py` | All 13 `test_tickets.py` | `DONE` |
 | P2-M06-T03 | P2-M06 | Wire `PostgresSaver` checkpointer + `staff` CLI commands + new log events | T11–T13, ADR-03 | P2-M06-T02 | `copilot/cli.py`, `copilot/api.py` | `test_T11*` (live Postgres pending DB URL) | `DONE` |
-| P2-M07-T01 | P2-M07 | Write customer web chat static/security/a11y tests (no secrets, relative `/api/*`, mobile responsive) | W1–W8 | P2-M06 | `tests/test_web_chat.py` | `test_W*` | `TODO` |
-| P2-M07-T02 | P2-M07 | Build responsive Customer Web Chat in `web/` (`index.html`, `styles.css`, `app.js`) | W1–W8 | P2-M07-T01 | `web/index.html`, `web/styles.css`, `web/app.js` | `test_web_chat.py`, `node --check` | `TODO` |
-| P2-M07-T03 | P2-M07 | Mount `web/` cleanly at `/customer/` in `api/main.py` without breaking `/` staff UI or `/api/*` | W8, ADR-07 | P2-M07-T02 | `api/main.py` | `test_web_chat.py`, `test_frontend.py` | `TODO` |
+| P2-M07-T01 | P2-M07 | Write customer web chat static/security/a11y tests (no secrets, relative `/api/*`, mobile responsive) | W1–W8 | P2-M06 | `tests/test_web_chat.py` | 4 tests (`test_W*`) | `DONE` |
+| P2-M07-T02 | P2-M07 | Build responsive Customer Web Chat in `web/` (`index.html`, `styles.css`, `app.js`) | W1–W8 | P2-M07-T01 | `web/index.html`, `web/styles.css`, `web/app.js` | `test_web_chat.py`, `node --check` | `DONE` |
+| P2-M07-T03 | P2-M07 | Mount `web/` cleanly at `/customer/` in `api/main.py` without breaking `/` staff UI or `/api/*` | W8, ADR-07 | P2-M07-T02 | `api/main.py` | `test_web_chat.py`, `test_frontend.py` | `DONE` |
 | P2-M08-T01 | P2-M08 | Write Phase 2 guardrail tests (>= 10 tests: G13–G18, atomic DB rate limits, lockouts, refund limit) | G13–G18 | P2-M07 | `tests/test_phase2_guardrails.py` | `test_G13*`..`test_G18*` | `TODO` |
 | P2-M08-T02 | P2-M08 | Enforce PostgreSQL-backed G15 (20 msgs/10m), G16 (5 fails/10m lock), G17 (2 refunds/chat) & G13/G14/G18 | G13–G18, ADR-08 | P2-M08-T01 | `copilot/api.py`, `copilot/db/repositories.py`, `copilot/customer_agent.py` | `test_phase2_guardrails.py` | `TODO` |
 | P2-M08-T03 | P2-M08 | Implement `evals/run_phase2.py` and run E1 (`>=17/20`), E2 (`>=9/10`), E3 (`10/10`) → `evals/results_phase2.md` | E1–E3 | P2-M08-T02 | `evals/run_phase2.py`, `evals/results_phase2.md` | Live evals (when keyed) | `TODO` |

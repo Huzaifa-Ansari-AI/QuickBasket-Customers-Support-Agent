@@ -22,6 +22,7 @@ from copilot.config import (
 from copilot.knowledge import build_index
 from copilot.logs import log_event, summarize_logs
 from copilot.store import Store
+from copilot.tickets import TicketDesk, approve_refund_ticket, reject_refund_ticket
 from copilot.triage import triage_message
 
 DEFAULT_LOG_PATH = Path("logs/copilot.jsonl")
@@ -202,6 +203,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Pinecone namespace (defaults to PINECONE_NAMESPACE env var)",
     )
 
+    staff_parser = subparsers.add_parser("staff", help="Phase 2 staff ticket & refund desk")
+    staff_sub = staff_parser.add_subparsers(dest="staff_command", required=True)
+    staff_sub.add_parser("tickets", help="List open support tickets")
+    st_show = staff_sub.add_parser("ticket", help="Show one ticket by ID")
+    st_show.add_argument("ticket_id")
+    st_reply = staff_sub.add_parser("reply", help="Reply to a ticket")
+    st_reply.add_argument("ticket_id")
+    st_reply.add_argument("text")
+    st_status = staff_sub.add_parser("status", help="Update ticket status")
+    st_status.add_argument("ticket_id")
+    st_status.add_argument("new_status")
+    st_approve = staff_sub.add_parser("approve", help="Approve a refund review ticket")
+    st_approve.add_argument("ticket_id")
+    st_reject = staff_sub.add_parser("reject", help="Reject a refund review ticket")
+    st_reject.add_argument("ticket_id")
+    st_reject.add_argument("reason")
+
     return parser
 
 
@@ -239,6 +257,60 @@ def _run_rebuild_index(folder: str, namespace: str | None) -> int:
     return 0
 
 
+def _build_staff_desk() -> tuple[TicketDesk, Store]:
+    """Use Postgres repositories when DATABASE_URL is configured, else in-memory fallback."""
+    import os
+
+    if os.getenv("DATABASE_URL", "").strip():
+        from copilot.config import get_database_url
+        from copilot.db.repositories import PostgresRefundRepository, PostgresTicketRepository
+        from copilot.db.session import create_runtime_engine, get_runtime_session_factory
+
+        engine = create_runtime_engine(get_database_url())
+        factory = get_runtime_session_factory(engine)
+        return TicketDesk(repository=PostgresTicketRepository(factory)), Store(
+            repository=PostgresRefundRepository(factory)
+        )
+    return TicketDesk(), Store()
+
+
+def _run_staff(args: argparse.Namespace) -> int:
+    desk, store = _build_staff_desk()
+    cmd = args.staff_command
+    if cmd == "tickets":
+        items = desk.open_tickets()
+        if not items:
+            print("No open tickets.")
+            return 0
+        for item in items:
+            print(f"{item['ticket_id']} | {item['status']} | {item['priority']} | {item['reason']} | {item['summary']}")
+        return 0
+    if cmd == "ticket":
+        item = desk.get(args.ticket_id)
+        if item is None:
+            print(f"Ticket '{args.ticket_id}' not found.", file=sys.stderr)
+            return 1
+        print(json.dumps(item, ensure_ascii=False, indent=2))
+        return 0
+    if cmd == "reply":
+        updated = desk.reply(args.ticket_id, args.text)
+        print(f"Replied to {updated['ticket_id']}.")
+        return 0
+    if cmd == "status":
+        updated = desk.set_status(args.ticket_id, args.new_status)
+        print(f"{updated['ticket_id']} -> {updated['status']}")
+        return 0
+    if cmd == "approve":
+        res = approve_refund_ticket(desk, store, args.ticket_id)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if cmd == "reject":
+        res = reject_refund_ticket(desk, args.ticket_id, args.reason)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     parser = build_parser()
@@ -248,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_triage(args.message)
     if args.command == "rebuild-index":
         return _run_rebuild_index(args.folder, args.namespace)
+    if args.command == "staff":
+        return _run_staff(args)
 
     log_path = Path(args.log_path)
 

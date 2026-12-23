@@ -110,11 +110,12 @@ class InMemorySessionRepository:
 
 
 class InMemoryTicketRepository:
-    """In-memory TicketRepository storing customer-scoped tickets without internal notes."""
+    """In-memory TicketRepository supporting TicketDesk operations offline."""
 
     def __init__(self, clock: Any | None = None) -> None:
         self._clock = clock
         self._tickets: list[dict[str, Any]] = []
+        self._notes: dict[str, list[dict[str, Any]]] = {}
 
     def create(
         self,
@@ -127,6 +128,11 @@ class InMemoryTicketRepository:
         order_id: str | None = None,
         sku: str | None = None,
         amount: int | None = None,
+        refund_reason: str | None = None,
+        chat_summary: str = "",
+        language: str | None = None,
+        internal_note: str = "",
+        needs_human: bool = True,
     ) -> dict[str, Any]:
         ticket_id = f"T-{len(self._tickets) + 1:04d}"
         now = _utc_now(self._clock).isoformat()
@@ -140,15 +146,82 @@ class InMemoryTicketRepository:
             "status": "open",
             "order_id": order_id,
             "sku": sku,
+            "refund_sku": sku,
             "amount": amount,
+            "refund_amount": amount,
+            "refund_reason": refund_reason,
+            "chat_summary": chat_summary,
+            "language": language,
+            "staff_reply": "",
+            "internal_note": internal_note,
+            "needs_human": needs_human,
             "created_at": now,
-            "replies": [],
+            "updated_at": now,
         }
         self._tickets.append(record)
+        self._notes[ticket_id] = []
         return dict(record)
+
+    def get(self, ticket_id: str) -> dict[str, Any] | None:
+        for t in self._tickets:
+            if t["ticket_id"] == ticket_id:
+                out = dict(t)
+                out["notes"] = [dict(n) for n in self._notes.get(ticket_id, [])]
+                return out
+        return None
 
     def for_customer(self, customer_id: str) -> list[dict[str, Any]]:
         return [dict(t) for t in self._tickets if t["customer_id"] == customer_id]
+
+    def open_tickets(self) -> list[dict[str, Any]]:
+        return [dict(t) for t in self._tickets if t["status"] not in ("resolved", "closed")]
+
+    def find_open_by_order(self, customer_id: str, order_id: str) -> dict[str, Any] | None:
+        for t in self._tickets:
+            if (
+                t["customer_id"] == customer_id
+                and t["order_id"] == order_id
+                and t["status"] not in ("resolved", "closed")
+            ):
+                return dict(t)
+        return None
+
+    def find_open_by_reason(self, customer_id: str, reason: str) -> dict[str, Any] | None:
+        for t in self._tickets:
+            if (
+                t["customer_id"] == customer_id
+                and t["reason"] == reason
+                and t["status"] not in ("resolved", "closed")
+            ):
+                return dict(t)
+        return None
+
+    def set_status(self, ticket_id: str, new_status: str) -> dict[str, Any]:
+        for t in self._tickets:
+            if t["ticket_id"] == ticket_id:
+                t["status"] = new_status
+                t["updated_at"] = _utc_now(self._clock).isoformat()
+                return dict(t)
+        raise LookupError(f"Ticket '{ticket_id}' not found.")
+
+    def reply(self, ticket_id: str, text: str) -> dict[str, Any]:
+        for t in self._tickets:
+            if t["ticket_id"] == ticket_id:
+                t["staff_reply"] = text
+                t["updated_at"] = _utc_now(self._clock).isoformat()
+                return dict(t)
+        raise LookupError(f"Ticket '{ticket_id}' not found.")
+
+    def add_note(self, ticket_id: str, body: str, author_type: str = "staff") -> dict[str, Any]:
+        note = {
+            "id": len(self._notes.setdefault(ticket_id, [])) + 1,
+            "ticket_id": ticket_id,
+            "author_type": author_type,
+            "body": body,
+            "created_at": _utc_now(self._clock).isoformat(),
+        }
+        self._notes[ticket_id].append(note)
+        return dict(note)
 
 
 class InMemoryRateLimitRepository:

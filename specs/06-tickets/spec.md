@@ -3,7 +3,7 @@
 - Milestone: `P2-M06` (`06-tickets`)
 - Branch: `feature/06-tickets`
 - Dependencies: `P2-M05`
-- Status: TODO
+- Status: DONE (offline unit & handover tests passing; live Neon integration pending TEST_DATABASE_URL)
 
 ## 1. Rules (`T1`–`T13`, `X2`–`X4`, `ADR-02`–`ADR-03`, `ADR-09`)
 - **T1–T2:** Persist tickets, ticket notes, and refunds in **Neon PostgreSQL** (`tickets`, `ticket_notes`, `refunds`) with all T2 fields.

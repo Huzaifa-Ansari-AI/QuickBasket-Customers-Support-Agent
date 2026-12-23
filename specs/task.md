@@ -166,7 +166,7 @@
 | P2-M00 | Foundation & DB/Vector Setup | `change/phase-2` | `specs/phase-2/00-foundation/` | Phase 1 merged | `DONE` |
 | P2-M04 | Help Center Knowledge Base (Pinecone) | `feature/04-knowledge-base` | `specs/04-knowledge-base/` | P2-M00 | `DONE` |
 | P2-M05 | Customer Agent, Login & Backend | `feature/05-customer-agent` | `specs/05-customer-agent/` | P2-M04 | `DONE` |
-| P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `TODO` |
+| P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `DONE` |
 | P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `TODO` |
 | P2-M08 | Guardrails & Phase 2 Evals | `feature/08-guardrails-evals` | `specs/08-guardrails-evals/` | P2-M07 | `TODO` |
 | P2-B01 | Bonus 1: Streaming Chat | `bonus/phase2-streaming` | `specs/phase-2/bonuses/01-streaming/` | P2-M08 | `TODO` |
@@ -190,9 +190,9 @@
 | P2-M05-T01 | P2-M05 | Write customer agent, login, session, isolation & API tests (>= 10 tests) | A1–A12 | P2-M04 | `tests/test_customer_agent.py`, `tests/test_customer_api.py` | 11 tests (`test_A1*`..`test_A12*`, `test_X2*`) | `DONE` |
 | P2-M05-T02 | P2-M05 | Implement `load_customers`, `check_login`, `CustomerContext`, `CUSTOMER_TOOL_NAMES`, 8 tools & `build_customer_agent` with repository protocols | A3–A7, X1, X5 | P2-M05-T01 | `copilot/customer_agent.py`, `copilot/repositories.py` | All 6 `test_customer_agent.py` | `DONE` |
 | P2-M05-T03 | P2-M05 | Implement `copilot/api.py` (`/api/health`, `/api/login`, `/api/logout`, `/api/chat`, `/api/tickets`) with hashed DB sessions & mount into `api/main.py` | A1–A2, A8–A12, ADR-07..08 | P2-M05-T02 | `copilot/api.py`, `api/main.py` | All 5 `test_customer_api.py` | `DONE` |
-| P2-M06-T01 | P2-M06 | Write ticket, handover, refund threshold, idempotency & PostgreSQL restart/concurrency tests (>= 12 tests) | T1–T13, X2–X4 | P2-M05 | `tests/test_tickets.py`, `tests/test_postgres_integration.py` | `test_T1*`..`test_T13*` | `TODO` |
-| P2-M06-T02 | P2-M06 | Implement `TicketDesk`, `REASONS`, `STATUSES`, `MOVES`, `detect_handover`, `approve_refund_ticket`, `reject_refund_ticket` & Postgres repositories | T1–T10, X2–X4, ADR-02 | P2-M06-T01 | `copilot/tickets.py`, `copilot/db/repositories.py`, `copilot/store.py` | `test_tickets.py` | `TODO` |
-| P2-M06-T03 | P2-M06 | Wire `PostgresSaver` checkpointer + `staff` CLI commands + new log events | T11–T13, ADR-03 | P2-M06-T02 | `copilot/cli.py`, `copilot/customer_agent.py`, `copilot/api.py` | `test_T11*`, integration tests | `TODO` |
+| P2-M06-T01 | P2-M06 | Write ticket, handover, refund threshold, idempotency & PostgreSQL restart/concurrency tests (>= 12 tests) | T1–T13, X2–X4 | P2-M05 | `tests/test_tickets.py`, `tests/test_postgres_integration.py` | 13 unit + 1 integration test | `DONE` |
+| P2-M06-T02 | P2-M06 | Implement `TicketDesk`, `REASONS`, `STATUSES`, `MOVES`, `detect_handover`, `approve_refund_ticket`, `reject_refund_ticket` & Postgres repositories | T1–T10, X2–X4, ADR-02 | P2-M06-T01 | `copilot/tickets.py`, `copilot/db/repositories.py`, `copilot/store.py`, `copilot/repositories.py` | All 13 `test_tickets.py` | `DONE` |
+| P2-M06-T03 | P2-M06 | Wire `PostgresSaver` checkpointer + `staff` CLI commands + new log events | T11–T13, ADR-03 | P2-M06-T02 | `copilot/cli.py`, `copilot/api.py` | `test_T11*` (live Postgres pending DB URL) | `DONE` |
 | P2-M07-T01 | P2-M07 | Write customer web chat static/security/a11y tests (no secrets, relative `/api/*`, mobile responsive) | W1–W8 | P2-M06 | `tests/test_web_chat.py` | `test_W*` | `TODO` |
 | P2-M07-T02 | P2-M07 | Build responsive Customer Web Chat in `web/` (`index.html`, `styles.css`, `app.js`) | W1–W8 | P2-M07-T01 | `web/index.html`, `web/styles.css`, `web/app.js` | `test_web_chat.py`, `node --check` | `TODO` |
 | P2-M07-T03 | P2-M07 | Mount `web/` cleanly at `/customer/` in `api/main.py` without breaking `/` staff UI or `/api/*` | W8, ADR-07 | P2-M07-T02 | `api/main.py` | `test_web_chat.py`, `test_frontend.py` | `TODO` |

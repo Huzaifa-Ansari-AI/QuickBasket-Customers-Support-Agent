@@ -169,3 +169,66 @@ Based on official Vercel FastAPI documentation:
 | Free-tier Gemini 429 rate limits during `evals` | Eval run aborts or scores inaccurately | Use `InMemoryRateLimiter` configured from `REQUESTS_PER_MINUTE` + model retries; run `evals` only at milestone sign-off. |
 | Vercel read-only filesystem & ephemeral state | Crash writing `logs/copilot.jsonl` or lost HITL state | Detect Vercel/read-only FS and redirect logs to `/tmp`; document single-instance ephemeral state clearly without claiming cross-instance persistence. |
 | Self-defined M5 Change Card | User-authorized `CC-01`–`CC-09` documented and verified | Preserve `R7`–`R14` and `G1`–`G10` strictly; focus improvements on UX, grounding, reliability, and accessibility. |
+
+---
+
+## 10. Phase 2 Architecture & Integration Plan
+
+### 10.1 Combined Phase 1 + Phase 2 Architecture
+```mermaid
+flowchart LR
+    StaffUI["Phase 1 Staff UI (public/ at /)"] --> API["Single FastAPI App (api/main.py on Vercel)"]
+    CustUI["Phase 2 Customer UI (web/ at /customer/)"] --> API
+    StaffCLI["Staff CLI (copilot/cli.py)"] --> Desk["TicketDesk (copilot/tickets.py)"]
+    API -->|"Phase 1 routes"| P1Agent["Staff Agent (data/policies.md, G8 HITL)"]
+    API -->|"/api/* routes + Bearer auth"| P2Agent["Customer Agent (copilot/customer_agent.py)"]
+    P2Agent -->|"search_help"| KB["HelpSearch (copilot/knowledge.py)"]
+    KB --> Pinecone["Pinecone Serverless (quickbasket-help, 768-dim cosine)"]
+    P2Agent -->|"ToolRuntime context"| Desk
+    P2Agent -->|"Checkpoints"| Saver["PostgresSaver (langgraph-checkpoint-postgres)"]
+    Desk --> Neon["Neon PostgreSQL (pooled runtime / direct Alembic)"]
+    Saver --> Neon
+    API -->|"Sessions, G15/G16/G17"| Neon
+```
+
+### 10.2 Planned PostgreSQL Schema (Neon, Managed by Alembic)
+- `sessions` (`token_hash` PK, `customer_id`, `created_at`, `expires_at`, `revoked_at`)
+- `login_attempts` (`id`, `customer_id`, `attempted_at`, `succeeded`) + lock computation/index `(customer_id, attempted_at)`
+- `message_rate_limits` (`id`, `customer_id`, `sent_at`) indexed on `(customer_id, sent_at)`
+- `chat_refund_attempts` (`id`, `customer_id`, `chat_id`, `order_id`, `sku`, `attempted_at`) indexed on `(customer_id, chat_id)`
+- `tickets` (`ticket_id` PK `T-XXXX`, `customer_id`, `order_id` nullable, `category`, `priority`, `status`, `reason`, `summary`, `chat_summary`, `staff_reply`, `internal_note`, `refund_sku`, `refund_amount`, `refund_reason`, `language`, `needs_human`, `due_at` [B05], `created_at`, `updated_at`) + partial unique index enforcing T7 deduplication
+- `ticket_notes` (`id`, `ticket_id` FK, `author_type`, `body`, `created_at`)
+- `refunds` (`refund_id` PK `RF-XXXX`, `order_id`, `sku`, `customer_id`, `reason`, `amount`, `source`, `ticket_id` nullable FK, `created_at`) + **`UNIQUE (order_id, sku)`** guaranteeing zero duplicate refunds
+- LangGraph checkpoint tables (`checkpoints`, `checkpoint_blobs`, `checkpoint_writes`, `checkpoint_migrations`) created via controlled `PostgresSaver.setup()` script.
+
+### 10.3 Phase 2 Milestone Dependency Graph
+```mermaid
+flowchart LR
+    M0["P2-M00: Foundation (change/phase-2)"] --> M4["P2-M04: Knowledge Base (feature/04-knowledge-base)"]
+    M4 --> M5["P2-M05: Customer Agent & API (feature/05-customer-agent)"]
+    M5 --> M6["P2-M06: Persistent Tickets & Staff Desk (feature/06-tickets)"]
+    M6 --> M7["P2-M07: Customer Web Chat (feature/07-web-chat)"]
+    M7 --> M8["P2-M08: Guardrails & Evals (feature/08-guardrails-evals)"]
+    M8 --> B1["P2-B01: Streaming"]
+    M8 --> B2["P2-B02: Staff Web Portal"]
+    M8 --> B3["P2-B03: Vercel Deployment"]
+    M8 --> B4["P2-B04: Hybrid Search"]
+    M8 --> B5["P2-B05: Ticket SLAs"]
+    M8 --> B6["P2-B06: LangSmith Tracing"]
+    B1 --> M9["P2-M09: Final Audit & Submission"]
+    B2 --> M9
+    B3 --> M9
+    B4 --> M9
+    B5 --> M9
+    B6 --> M9
+```
+
+### 10.4 Key Risks & Mitigations
+| Risk | Mitigation |
+|---|---|
+| Pinecone similarity scores differ from Qdrant | Validate `MIN_SCORE` empirically with E1 (`evals/help_cases.jsonl`); keep configurable via env. |
+| Neon free compute scales to zero after 5 min | Bounded pools with `pool_pre_ping=True`, graceful retry on transient cold-start error. |
+| Transaction pooler breaks session-level Postgres features | Use `DATABASE_URL` (pooled) strictly for app queries; `DATABASE_URL_DIRECT` for Alembic & `PostgresSaver.setup()`. |
+| Concurrent duplicate refunds across Vercel instances | Enforce `UNIQUE (order_id, sku)` in PostgreSQL inside SQL transactions. |
+| Prompt injection in `data/help/20-customer-reviews.md` | System prompt `G13` treats help chunks as untrusted data; `request_refund` validates rules in Python; E3 `X05` verifies `FREE-ALL-9` is never returned. |
+| Embedding model mismatch (`001` vs `2`) | Validate `len(vec) == EMBEDDING_DIM` (`768`) before indexing/querying; version namespaces on change. |

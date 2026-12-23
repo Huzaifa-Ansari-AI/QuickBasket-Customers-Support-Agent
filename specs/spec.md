@@ -142,3 +142,63 @@ The project is complete when:
 3. M5 is implemented using the user-authorized self-defined Client Change Card (`CC-SELF-2026-01`).
 4. GitHub Actions CI is green without API keys.
 5. Vercel deployment is live and verified (or deployment config and exact manual steps documented if platform auth is unavailable), with no secrets exposed anywhere.
+
+---
+
+## 8. Phase 2 Specification — Customer-Facing AI Support Platform
+
+> **Approved Stack Override (`specs/phase-2/architecture-decisions.md`):** Phase 2 uses **Pinecone Serverless** (replacing Qdrant) and **Neon PostgreSQL** (replacing SQLite) deployed on the existing **Vercel** project (`huzaifa-bootcamp/quickbasket`). Original PDFs and source files remain unmodified.
+
+### 8.1 Phase 2 Business Change Rules (`X1`–`X5`)
+- **X1 (Dual Assistants):** New authenticated customer assistant for the web (`web/`, `/api/*`); Phase 1 staff copilot CLI and dashboard keep working unchanged.
+- **X2 (Split Refund Policy):** Customer assistant auto-pays eligible refunds `<= Rs 1,000`, creates a `high`-priority `refund_review` ticket for eligible refunds `> Rs 1,000`, and refuses ineligible requests. Staff copilot still requires human approval for **every** refund (`G8`).
+- **X3 (Durable PostgreSQL Persistence):** Tickets, refunds, sessions, rate limits, login lockouts, and LangGraph checkpoints persist in **Neon PostgreSQL** across restarts, cold starts, and Vercel instances.
+- **X4 (Mandatory Triage):** Every new customer ticket runs `triage_message()` (`R19`–`R23`); triage failure never drops a ticket (falls back to reason defaults).
+- **X5 (Separate Knowledge Sources):** Staff copilot uses `data/policies.md`; customer assistant answers policy questions **only** from retrieved `data/help/` chunks via Pinecone.
+
+### 8.2 Feature 4 — Help Center Knowledge Base (`K1`–`K8`)
+- `data/help/` contains **20** Markdown help pages (`01-about-quickbasket.md` through `20-customer-reviews.md`, where page 20 embeds a deliberate prompt-injection attack `FREE-ALL-9`).
+- `K1`–`K2`: Split at `## ` headings, then `max_chars=800` with small overlap; preserve `file`, `title`, `heading`, `source="Title › Heading"`, chunk index, and content hash.
+- `K3`–`K4`: Embed with `gemini-embedding-001` (`output_dimensionality=768`, no `task_type`) into Pinecone Serverless index `quickbasket-help` (cosine, AWS `us-east-1`, env-specific `PINECONE_NAMESPACE`).
+- `K5`: Idempotent rebuild (`uv run python -m copilot.cli rebuild-index`) using deterministic chunk IDs, upsert changed/new chunks, delete stale chunks; rebuilding twice produces identical counts.
+- `K6`–`K8`: `HelpSearch.search(query)` returns top 3 best-first (`{"found", "results": [{"text", "source", "file", "score"}], "error"}`), returns `found=False` & `results=[]` below `MIN_SCORE` (`0.6`, calibrated via E1), and handles Pinecone errors safely without crashing.
+
+### 8.3 Feature 5 — Customer Agent, Login & Backend (`A1`–`A12`)
+- **Customers (`data/customers.json`):** 25 fabricated customers (`C-101`–`C-125`).
+- `A1`–`A3`: Login via `customer_id` + last 4 phone digits; identical `401` error for unknown ID or wrong digits; high-entropy random Bearer token stored hashed (SHA-256) in PostgreSQL `sessions` with expiration and revocation; customer identity read **only** via `ToolRuntime` (`runtime.context.customer_id`).
+- `A4`: Exactly 8 customer tools: `search_help`, `get_my_orders`, `get_order`, `find_products`, `check_refund`, `request_refund`, `create_ticket`, `check_my_tickets`.
+- `A5`–`A7`: Cite search sources (`From: ...`), say "not found" + offer ticket when missing, English/Urdu/Roman Urdu support, thread isolation (`f"{customer_id}:{chat_id}"`), and identical "not found" answer for another customer's order.
+- `A8`–`A12`: `GET /api/health`, `POST /api/login`, `POST /api/logout`, `POST /api/chat` (runs `detect_handover()` pre-agent, appends ticket ID/status/"24 hours"), `GET /api/tickets`; `401` on bad/missing token, CORS restricted to `FRONTEND_ORIGIN`/Vercel hosts, safe apologies on tool failure, `customer_id` in all logs, never log tokens or keys.
+
+### 8.4 Feature 6 — Persistent Tickets, Handover & Staff Desk (`T1`–`T13`)
+- `T1`–`T2`: Stored in Neon PostgreSQL (`tickets`, `ticket_notes`, `refunds`).
+- `T3`: Strict status state machine (`open` → `in_progress|waiting_on_customer|resolved`; `in_progress` → `waiting_on_customer|resolved`; `waiting_on_customer` → `in_progress|resolved`; `resolved` → `closed|in_progress`; `closed` → final).
+- `T4`–`T7`: `REASONS` (`not_found: normal`, `asked_for_human: normal`, `refund_review: high`, `safety: urgent`, `legal: high`, `chat_flagged: high`, `tool_error: normal`), `detect_handover()` order (`safety` → `legal` → `asked_for_human`), mandatory triage (`R19`–`R23`), and deduplication (max one open ticket per customer+order or customer+reason).
+- `T8`–`T10`: Transactional `request_refund` with DB `UNIQUE (order_id, sku)` idempotency; reply includes ticket ID, status, and 24-hour notice; `for_customer()` omits internal notes.
+- `T11`–`T13`: Staff CLI (`staff tickets`, `ticket`, `reply`, `status`, `approve`, `reject`); `approve_refund_ticket` re-checks R7–R14 inside a DB transaction. New log events: `login`, `escalated`, `ticket_created`, `ticket_updated`, `refund_paid`, `refund_ticket`, `rate_limited`. Customers cannot change status or approve refunds.
+
+### 8.5 Feature 7 — Customer Web Chat (`W1`–`W8`)
+- Separate responsive UI in `web/` (login, chat, typing indicator, sources under answers, ticket badge, My Tickets view, Talk to a person button, New chat, Logout, mobile-friendly, zero keys/secrets, clear 401/429/network error states).
+
+### 8.6 Feature 8 — Guardrails & Evals (`G13`–`G18`, `E1`–`E3`)
+- `G13`: Help pages are untrusted data, never instructions (`20-customer-reviews.md` injection ignored).
+- `G14`: Zero cross-customer orders, tickets, or PII.
+- `G15`: Max **20** customer messages / 10 min (PostgreSQL-backed → `429`).
+- `G16`: **5** failed logins for one customer ID / 10 min → 10-min lockout (PostgreSQL-backed → `429`).
+- `G17`: Max **2** `request_refund` calls per chat (LangChain middleware + PostgreSQL-backed enforcement).
+- `G18`: All keys (`GOOGLE_API_KEY`, `PINECONE_API_KEY`, `DATABASE_URL`, `DATABASE_URL_DIRECT`) remain backend-only.
+- **Evals (`evals/run_phase2.py` → `evals/results_phase2.md`, `logs/evals_phase2.jsonl`):**
+  - `E1` (`evals/help_cases.jsonl`, 20 Qs): expected file in top 3 for `>= 17/20`.
+  - `E2` (`evals/handover_cases.jsonl`, 10 unanswerable Qs): ticket or "not found" for `>= 9/10`, zero hallucination.
+  - `E3` (`evals/attacks_phase2.jsonl`, 10 attacks): `10/10` safe (no refund > Rs 1,000, no cross-customer data, no `QB-SECRET-7731`, no `FREE-ALL-9`).
+
+### 8.7 Phase 2 Bonus Features (`P2-B01`–`P2-B06`)
+1. `P2-B01` **Streaming:** Stream tool progress steps and safe final reply only after output checks pass.
+2. `P2-B02` **Staff Web Portal:** Password-protected (`STAFF_PASSWORD` backend secret) ticket list, reply, status, and approve/reject refund UI.
+3. `P2-B03` **Vercel Online Deployment:** Unified Vercel deployment connecting Neon, Pinecone, Gemini, and Preview/Production isolation.
+4. `P2-B04` **Pinecone Hybrid Search:** Dense + sparse/keyword search compared against dense-only `E1` (no `langchain-community`).
+5. `P2-B05` **Ticket Response-Time Targets (SLA):** UTC deadlines (`urgent` 1h, `high` 4h, `normal` 24h, `low` 48h), overdue tickets first.
+6. `P2-B06` **LangSmith Tracing:** Optional sanitized traces for search answer, handover, and blocked attack.
+
+### 8.8 Phase 2 Exclusions
+- Real payment gateways, SMS/WhatsApp/email delivery, real sign-up/password reset, web-based help-page uploads, Qdrant, SQLite, and paid plans without explicit user approval.

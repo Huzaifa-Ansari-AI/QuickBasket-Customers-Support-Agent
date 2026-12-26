@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+import zlib
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,54 @@ DEFAULT_MAX_CHARS = 800
 DEFAULT_CHUNK_OVERLAP = 80
 DEFAULT_TOP_K = 3
 DEFAULT_MIN_SCORE = 0.6
+DEFAULT_HYBRID_ALPHA = 0.7
+
+_STOPWORDS = frozenset(
+    {
+        "the", "is", "are", "was", "were", "be", "to", "of", "and", "or",
+        "in", "on", "at", "for", "with", "by", "from", "an", "my", "me",
+        "do", "does", "did", "can", "could", "will", "would", "should",
+        "what", "when", "where", "how", "why", "who", "you", "your", "it",
+    }
+)
+_TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def _tokenize_keywords(text: str) -> list[str]:
+    """Extract normalized search tokens (keeps hyphenated codes like qb-save20)."""
+    tokens = _TOKEN_RE.findall((text or "").lower())
+    return [tok for tok in tokens if len(tok) >= 2 and tok not in _STOPWORDS]
+
+
+def encode_sparse_vector(text: str, *, vocab_size: int = 1_000_003) -> dict[str, list[Any]]:
+    """Build a deterministic Pinecone-compatible sparse vector using hashed TF weights (P2-B04)."""
+    tokens = _tokenize_keywords(text)
+    if not tokens:
+        return {"indices": [], "values": []}
+    counts: Counter[int] = Counter()
+    for tok in tokens:
+        idx = zlib.crc32(tok.encode("utf-8")) % vocab_size
+        counts[idx] += 1
+    total = float(sum(counts.values()))
+    indices = sorted(counts.keys())
+    values = [round(counts[idx] / total, 6) for idx in indices]
+    return {"indices": indices, "values": values}
+
+
+def keyword_overlap_score(query: str, text: str, *, source: str = "") -> float:
+    """Compute a bounded [0.0, 1.0] keyword overlap score rewarding title/source matches."""
+    q_tokens = set(_tokenize_keywords(query))
+    if not q_tokens:
+        return 0.0
+    body_tokens = set(_tokenize_keywords(text))
+    src_tokens = set(_tokenize_keywords(source))
+    weighted_hits = 0.0
+    for tok in q_tokens:
+        if tok in src_tokens:
+            weighted_hits += 1.0
+        elif tok in body_tokens:
+            weighted_hits += 0.85
+    return min(1.0, weighted_hits / float(len(q_tokens)))
 
 
 def chunk_id(file_name: str, heading: str, chunk_index: int) -> str:
@@ -234,7 +284,7 @@ def _match_field(match: Any, key: str, default: Any = None) -> Any:
 
 
 class HelpSearch:
-    """Semantic search over the QuickBasket help-center Pinecone namespace (K6-K8)."""
+    """Semantic (and optional hybrid dense+sparse/keyword) search over Pinecone (K6-K8, P2-B04)."""
 
     def __init__(
         self,
@@ -243,12 +293,21 @@ class HelpSearch:
         namespace: str = "help-dev",
         min_score: float = DEFAULT_MIN_SCORE,
         top_k: int = DEFAULT_TOP_K,
+        *,
+        hybrid: bool = False,
+        alpha: float = DEFAULT_HYBRID_ALPHA,
+        use_sparse_vector: bool = False,
     ) -> None:
+        if not (0.0 <= alpha <= 1.0):
+            raise ValueError("alpha must be between 0.0 and 1.0.")
         self.index = index
         self.embeddings = embeddings
         self.namespace = namespace
         self.min_score = min_score
         self.top_k = top_k
+        self.hybrid = hybrid
+        self.alpha = alpha
+        self.use_sparse_vector = use_sparse_vector
 
     def search(self, query: str) -> dict[str, Any]:
         """Search help pages and return top results above min_score."""
@@ -256,14 +315,18 @@ class HelpSearch:
         if not cleaned:
             return {"found": False, "results": [], "error": None}
 
+        query_top_k = max(self.top_k * 3, 10) if self.hybrid else self.top_k
         try:
             vector = self.embeddings.embed_query(cleaned)
-            raw = self.index.query(
-                vector=list(vector),
-                top_k=self.top_k,
-                namespace=self.namespace,
-                include_metadata=True,
-            )
+            query_kwargs: dict[str, Any] = {
+                "vector": list(vector),
+                "top_k": query_top_k,
+                "namespace": self.namespace,
+                "include_metadata": True,
+            }
+            if self.hybrid and self.use_sparse_vector:
+                query_kwargs["sparse_vector"] = encode_sparse_vector(cleaned)
+            raw = self.index.query(**query_kwargs)
         except Exception as exc:
             return {
                 "found": False,
@@ -273,16 +336,27 @@ class HelpSearch:
 
         results: list[dict[str, Any]] = []
         for match in _extract_matches(raw):
-            score = float(_match_field(match, "score", 0.0))
-            if score < self.min_score:
-                continue
+            dense_score = float(_match_field(match, "score", 0.0))
             metadata = _match_field(match, "metadata", {}) or {}
             if not isinstance(metadata, dict):
                 metadata = dict(metadata)
+            text = str(metadata.get("text", ""))
+            source = str(metadata.get("source", ""))
+
+            if self.hybrid:
+                kw_score = keyword_overlap_score(cleaned, text, source=source)
+                if kw_score == 0.0 and dense_score < self.min_score:
+                    continue
+                score = self.alpha * dense_score + (1.0 - self.alpha) * kw_score
+            else:
+                score = dense_score
+
+            if score < self.min_score:
+                continue
             results.append(
                 {
-                    "text": str(metadata.get("text", "")),
-                    "source": str(metadata.get("source", "")),
+                    "text": text,
+                    "source": source,
                     "file": str(metadata.get("file", "")),
                     "score": score,
                 }

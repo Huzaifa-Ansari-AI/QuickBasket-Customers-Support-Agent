@@ -133,6 +133,7 @@ class InMemoryTicketRepository:
         language: str | None = None,
         internal_note: str = "",
         needs_human: bool = True,
+        due_at: datetime | None = None,
     ) -> dict[str, Any]:
         ticket_id = f"T-{len(self._tickets) + 1:04d}"
         now = _utc_now(self._clock).isoformat()
@@ -155,6 +156,7 @@ class InMemoryTicketRepository:
             "staff_reply": "",
             "internal_note": internal_note,
             "needs_human": needs_human,
+            "due_at": due_at.isoformat() if due_at is not None else None,
             "created_at": now,
             "updated_at": now,
         }

@@ -332,7 +332,7 @@ def create_customer_router(
     ) -> dict[str, Any]:
         _require_staff(authorization)
         all_items = ticket_desk.all_tickets()
-        pending_items = [t for t in all_items if t.get("status") not in ("resolved", "closed")]
+        pending_items = ticket_desk.open_tickets()
         resolved_items = [t for t in all_items if t.get("status") in ("resolved", "closed")]
         if status_filter == "pending":
             filtered = pending_items

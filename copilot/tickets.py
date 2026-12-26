@@ -7,6 +7,7 @@ repository in production) and never creates a chat model internally.
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,71 @@ from copilot.logs import log_event
 from copilot.repositories import InMemoryTicketRepository
 from copilot.store import Store
 from copilot.triage import triage_message
+
+SLA_HOURS: dict[str, int] = {
+    "urgent": 1,
+    "high": 4,
+    "normal": 24,
+    "low": 48,
+}
+
+
+def _to_utc(value: datetime | str | None) -> datetime | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        parsed = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+    else:
+        parsed = value
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _current_utc(clock: Any | None = None) -> datetime:
+    if clock is not None and hasattr(clock, "now"):
+        return _to_utc(clock.now()) or datetime.now(timezone.utc)
+    return datetime.now(timezone.utc)
+
+
+def calculate_due_at(priority: str, created_at: datetime | None = None) -> datetime:
+    """Calculate UTC SLA response deadline from ticket priority (P2-B05)."""
+    base = _to_utc(created_at) or datetime.now(timezone.utc)
+    hours = SLA_HOURS.get(priority, 24)
+    return base + timedelta(hours=hours)
+
+
+def is_ticket_overdue(ticket: dict[str, Any] | None, *, now: datetime | None = None) -> bool:
+    """Return True if an open ticket's UTC due_at deadline has passed (P2-B05)."""
+    if not ticket or ticket.get("status") in ("resolved", "closed"):
+        return False
+    due = _to_utc(ticket.get("due_at"))
+    if due is None:
+        return False
+    ref = _to_utc(now) or datetime.now(timezone.utc)
+    return due < ref
+
+
+def sort_tickets_by_sla(
+    tickets: list[dict[str, Any]],
+    *,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Sort tickets overdue-first, then earliest due_at, with undated tickets last."""
+    ref = _to_utc(now) or datetime.now(timezone.utc)
+    max_dt = datetime.max.replace(tzinfo=timezone.utc)
+
+    def _sort_key(ticket: dict[str, Any]) -> tuple[int, int, datetime, str]:
+        due = _to_utc(ticket.get("due_at"))
+        if due is None:
+            return (1, 1, max_dt, str(ticket.get("created_at") or ""))
+        overdue = ticket.get("status") not in ("resolved", "closed") and due < ref
+        return (0 if overdue else 1, 0, due, str(ticket.get("created_at") or ""))
+
+    return sorted(tickets, key=_sort_key)
 
 REASONS: tuple[str, ...] = (
     "safety",
@@ -131,6 +197,7 @@ class TicketDesk:
         self.repository = repository if repository is not None else InMemoryTicketRepository(clock=clock)
         self.model = model
         self.log_path = Path(log_path)
+        self.clock = clock
 
     def create(
         self,
@@ -196,6 +263,7 @@ class TicketDesk:
         elif reason in ("legal", "refund_review") and final_priority in ("low", "normal"):
             final_priority = "high"
 
+        due_at = calculate_due_at(final_priority, _current_utc(self.clock))
         ticket = self.repository.create(
             customer_id=customer_id,
             summary=clean_summary,
@@ -210,6 +278,7 @@ class TicketDesk:
             language=language,
             internal_note=internal_note,
             needs_human=needs_human,
+            due_at=due_at,
         )
 
         event_name = "escalated" if reason in ("safety", "legal", "asked_for_human") else "ticket_created"
@@ -241,8 +310,9 @@ class TicketDesk:
         """Return customer-safe ticket views (never includes internal_note or staff notes, T10)."""
         return [_strip_internal_fields(t) for t in self.repository.for_customer(customer_id)]
 
-    def open_tickets(self) -> list[dict[str, Any]]:
-        return self.repository.open_tickets()
+    def open_tickets(self, *, now: datetime | None = None) -> list[dict[str, Any]]:
+        ref = _to_utc(now) if now is not None else _current_utc(self.clock)
+        return sort_tickets_by_sla(self.repository.open_tickets(), now=ref)
 
     def all_tickets(self) -> list[dict[str, Any]]:
         if hasattr(self.repository, "all_tickets"):

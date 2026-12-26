@@ -173,7 +173,7 @@
 | P2-B02 | Bonus 2: Staff Web Portal | `bonus/phase2-staff-web` | `specs/phase-2/bonuses/02-staff-web/` | P2-M08 | `DONE` |
 | P2-B03 | Bonus 3: Vercel Online Deployment | `deploy/phase2-vercel` | `specs/phase-2/bonuses/03-vercel-deployment/` | P2-M08 | `IN_PROGRESS` |
 | P2-B04 | Bonus 4: Pinecone Hybrid Search | `bonus/phase2-hybrid-search` | `specs/phase-2/bonuses/04-hybrid-search/` | P2-M08 | `DONE` |
-| P2-B05 | Bonus 5: Ticket Response-Time Targets (SLA) | `bonus/phase2-ticket-sla` | `specs/phase-2/bonuses/05-ticket-sla/` | P2-M08 | `TODO` |
+| P2-B05 | Bonus 5: Ticket Response-Time Targets (SLA) | `bonus/phase2-ticket-sla` | `specs/phase-2/bonuses/05-ticket-sla/` | P2-M08 | `DONE` |
 | P2-B06 | Bonus 6: LangSmith Tracing | `bonus/phase2-langsmith` | `specs/phase-2/bonuses/06-langsmith/` | P2-M08 | `TODO` |
 | P2-M09 | Final Phase 2 Docs, Audit & Submission | `docs/readme-phase-2` | `specs/phase-2/09-final-audit/` | P2-M00..M08, P2-B01..B06 | `TODO` |
 
@@ -203,6 +203,6 @@
 | P2-B02-T01 | P2-B02 | Build password-protected Staff Web Portal (`STAFF_PASSWORD`) for tickets, replies, status & refunds | Bonus 2 | P2-M08 | `copilot/api.py`, `web/staff.html`, `web/staff.js`, `web/styles.css`, `tests/test_staff_web.py` | 8 tests (`test_B02_*`) | `DONE` |
 | P2-B03-T01 | P2-B03 | Configure & verify Vercel Preview + Production with Neon, Pinecone, Gemini, and env isolation | Bonus 3, ADR-06..07 | P2-M08 | `api/main.py`, `vercel.json`, `.vercelignore`, `tests/test_phase2_deployment.py`, `specs/phase-2/bonuses/03-vercel-deployment/deployment-notes.md` | 7 offline tests + Preview READY; Prod/split pending | `IN_PROGRESS` |
 | P2-B04-T01 | P2-B04 | Implement Pinecone hybrid (dense + sparse) search and compare E1 vs dense-only | Bonus 4 | P2-M08 | `copilot/knowledge.py`, `evals/run_phase2.py`, `evals/results_phase2_hybrid.md`, `tests/test_hybrid_search.py` | 7 tests (`test_B04_*`) + offline E1 compare | `DONE` |
-| P2-B05-T01 | P2-B05 | Add UTC SLA `due_at` targets (`1h`/`4h`/`24h`/`48h`) and sort overdue tickets first | Bonus 5 | P2-M08 | `copilot/tickets.py`, `migrations/*`, `tests/test_ticket_sla.py` | `test_B05_*` | `TODO` |
+| P2-B05-T01 | P2-B05 | Add UTC SLA `due_at` targets (`1h`/`4h`/`24h`/`48h`) and sort overdue tickets first | Bonus 5 | P2-M08 | `copilot/tickets.py`, `copilot/repositories.py`, `copilot/db/repositories.py`, `copilot/db/models.py`, `copilot/api.py`, `migrations/versions/0002_ticket_sla_index.py`, `tests/test_ticket_sla.py` | 6 tests (`test_B05_*`) | `DONE` |
 | P2-B06-T01 | P2-B06 | Configure sanitized LangSmith tracing & record search/handover/blocked-attack trace evidence | Bonus 6 | P2-M08 | `copilot/config.py`, `specs/phase-2/bonuses/06-langsmith/evidence.md`, `tests/test_phase2_tracing.py` | `test_B06_*` | `TODO` |
 | P2-M09-T01 | P2-M09 | Update `README.md`, run full secret scan (`AIza`, `PINECONE_API_KEY`, `DATABASE_URL`, tokens), fresh-clone test & Phase 2 answer-sheet checklist | Final Audit | P2-M00..M08, P2-B01..B06 | `README.md`, `specs/phase-2/09-final-audit/*`, `specs/task.md` | Full unit + integration + scan | `TODO` |

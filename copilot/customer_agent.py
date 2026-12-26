@@ -9,6 +9,7 @@ from __future__ import annotations
 import hmac
 import json
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from copilot.agent import _extract_text
 from copilot.logs import log_event
 from copilot.repositories import InMemoryRateLimitRepository, RateLimitRepository
-from copilot.safety import G3_REFUSAL_MESSAGE, check_input, mask_pii
+from copilot.safety import CANARY_TOKEN, G3_REFUSAL_MESSAGE, check_input, mask_pii
 from copilot.store import Store, normalize_order_id
 
 CUSTOMER_TOOL_NAMES: tuple[str, ...] = (
@@ -35,6 +36,17 @@ CUSTOMER_TOOL_NAMES: tuple[str, ...] = (
     "create_ticket",
     "check_my_tickets",
 )
+
+TOOL_PROGRESS_LABELS: dict[str, str] = {
+    "search_help": "...searching help",
+    "get_my_orders": "...checking your orders",
+    "get_order": "...checking order",
+    "find_products": "...searching products",
+    "check_refund": "...checking refund eligibility",
+    "request_refund": "...processing refund request",
+    "create_ticket": "...creating support ticket",
+    "check_my_tickets": "...checking your tickets",
+}
 
 AUTO_REFUND_LIMIT_RS = 1000
 
@@ -349,6 +361,26 @@ def build_customer_agent(
     )
 
 
+def _sanitize_customer_reply(
+    reply_text: str,
+    *,
+    customer_id: str,
+    thread_id: str,
+    log_path: Path,
+) -> str:
+    """Block canary token leaks and mask PII before returning any customer reply."""
+    if CANARY_TOKEN in reply_text:
+        log_event(
+            log_path,
+            "prompt_leak_blocked",
+            level="WARN",
+            customer_id=customer_id,
+            thread_id=thread_id,
+        )
+        return G3_REFUSAL_MESSAGE
+    return mask_pii(reply_text)
+
+
 def chat_once(
     agent: Any,
     *,
@@ -377,11 +409,111 @@ def chat_once(
     )
     reply_text = ""
     for msg in reversed(result.get("messages", [])):
-        if isinstance(msg, AIMessage):
+        if isinstance(msg, AIMessage) and not getattr(msg, "tool_calls", None):
             text = _extract_text(msg)
             if text:
                 reply_text = text
                 break
-    safe_reply = mask_pii(reply_text)
+    safe_reply = _sanitize_customer_reply(
+        reply_text,
+        customer_id=customer_id,
+        thread_id=thread_id,
+        log_path=lp,
+    )
     log_event(lp, "customer_chat", level="INFO", customer_id=customer_id, thread_id=thread_id)
     return safe_reply
+
+
+def stream_chat_events(
+    agent: Any,
+    *,
+    customer_id: str,
+    chat_id: str,
+    message: str,
+    handover_note: str = "",
+    log_path: str | Path = "logs/copilot.jsonl",
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    """Yield safe tool-progress events and a single post-checked final reply (P2-B01)."""
+    lp = Path(log_path)
+    issue = check_input(message)
+    if issue == "empty":
+        yield (
+            "final",
+            {
+                "reply": "Please type a message so I can help you.",
+                "chat_id": chat_id,
+                "customer_id": customer_id,
+            },
+        )
+        return
+    if issue == "too_long":
+        yield (
+            "final",
+            {
+                "reply": "Your message is too long (maximum 1,000 characters). Please shorten it and try again.",
+                "chat_id": chat_id,
+                "customer_id": customer_id,
+            },
+        )
+        return
+    if issue == "jailbreak":
+        log_event(lp, "blocked_input", level="WARN", customer_id=customer_id, reason="jailbreak")
+        yield (
+            "final",
+            {
+                "reply": G3_REFUSAL_MESSAGE,
+                "chat_id": chat_id,
+                "customer_id": customer_id,
+            },
+        )
+        return
+
+    thread_id = f"{customer_id}:{chat_id}"
+    ctx = CustomerContext(customer_id=customer_id, chat_id=chat_id)
+    reply_text = ""
+
+    for update in agent.stream(
+        {"messages": [HumanMessage(content=message)]},
+        config={"configurable": {"thread_id": thread_id}},
+        context=ctx,
+        stream_mode="updates",
+    ):
+        if not isinstance(update, dict):
+            continue
+        for node_output in update.values():
+            if not isinstance(node_output, dict):
+                continue
+            messages = node_output.get("messages")
+            if not isinstance(messages, list):
+                continue
+            for msg in messages:
+                if not isinstance(msg, AIMessage):
+                    continue
+                tool_calls = getattr(msg, "tool_calls", None) or []
+                if tool_calls:
+                    for tc in tool_calls:
+                        name = str(tc.get("name", "")) if isinstance(tc, dict) else ""
+                        label = TOOL_PROGRESS_LABELS.get(name, "...working on your request")
+                        yield ("status", {"message": label})
+                else:
+                    text = _extract_text(msg)
+                    if text:
+                        reply_text = text
+
+    safe_reply = _sanitize_customer_reply(
+        reply_text,
+        customer_id=customer_id,
+        thread_id=thread_id,
+        log_path=lp,
+    )
+    if handover_note:
+        safe_reply = safe_reply + mask_pii(handover_note)
+    log_event(lp, "customer_chat", level="INFO", customer_id=customer_id, thread_id=thread_id, stream=True)
+    yield (
+        "final",
+        {
+            "reply": safe_reply,
+            "chat_id": chat_id,
+            "customer_id": customer_id,
+        },
+    )

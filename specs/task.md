@@ -169,7 +169,7 @@
 | P2-M06 | Persistent Tickets, Refunds & Staff Desk | `feature/06-tickets` | `specs/06-tickets/` | P2-M05 | `DONE` |
 | P2-M07 | Customer Web Chat (`web/`) | `feature/07-web-chat` | `specs/07-web-chat/` | P2-M06 | `DONE` |
 | P2-M08 | Guardrails & Phase 2 Evals | `feature/08-guardrails-evals` | `specs/08-guardrails-evals/` | P2-M07 | `DONE` |
-| P2-B01 | Bonus 1: Streaming Chat | `bonus/phase2-streaming` | `specs/phase-2/bonuses/01-streaming/` | P2-M08 | `TODO` |
+| P2-B01 | Bonus 1: Streaming Chat | `bonus/phase2-streaming` | `specs/phase-2/bonuses/01-streaming/` | P2-M08 | `DONE` |
 | P2-B02 | Bonus 2: Staff Web Portal | `bonus/phase2-staff-web` | `specs/phase-2/bonuses/02-staff-web/` | P2-M08 | `TODO` |
 | P2-B03 | Bonus 3: Vercel Online Deployment | `deploy/phase2-vercel` | `specs/phase-2/bonuses/03-vercel-deployment/` | P2-M08 | `TODO` |
 | P2-B04 | Bonus 4: Pinecone Hybrid Search | `bonus/phase2-hybrid-search` | `specs/phase-2/bonuses/04-hybrid-search/` | P2-M08 | `TODO` |
@@ -199,7 +199,7 @@
 | P2-M08-T01 | P2-M08 | Write Phase 2 guardrail tests (>= 10 tests: G13–G18, atomic DB rate limits, lockouts, refund limit) | G13–G18 | P2-M07 | `tests/test_phase2_guardrails.py` | 11 tests (`test_G13*`..`test_G18*`) | `DONE` |
 | P2-M08-T02 | P2-M08 | Enforce PostgreSQL-backed G15 (20 msgs/10m), G16 (5 fails/10m lock), G17 (2 refunds/chat) & G13/G14/G18 | G13–G18, ADR-08 | P2-M08-T01 | `copilot/api.py`, `copilot/db/repositories.py`, `copilot/customer_agent.py` | All 11 `test_phase2_guardrails.py` | `DONE` |
 | P2-M08-T03 | P2-M08 | Implement `evals/run_phase2.py` and run E1 (`>=17/20`), E2 (`>=9/10`), E3 (`10/10`) → `evals/results_phase2.md` | E1–E3 | P2-M08-T02 | `evals/run_phase2.py`, `evals/results_phase2.md` | `--offline` smoke (live pending keys) | `DONE` |
-| P2-B01-T01 | P2-B01 | Implement SSE/streaming `/api/chat/stream` emitting tool progress steps & checked final reply | Bonus 1 | P2-M08 | `copilot/api.py`, `web/app.js`, `tests/test_streaming.py` | `test_B01_*` | `TODO` |
+| P2-B01-T01 | P2-B01 | Implement SSE/streaming `/api/chat/stream` emitting tool progress steps & checked final reply | Bonus 1 | P2-M08 | `copilot/api.py`, `copilot/customer_agent.py`, `web/app.js`, `tests/test_streaming.py` | 9 tests (`test_B01_*`) | `DONE` |
 | P2-B02-T01 | P2-B02 | Build password-protected Staff Web Portal (`STAFF_PASSWORD`) for tickets, replies, status & refunds | Bonus 2 | P2-M08 | `copilot/api.py`, `web/staff.*`, `tests/test_staff_web.py` | `test_B02_*` | `TODO` |
 | P2-B03-T01 | P2-B03 | Configure & verify Vercel Preview + Production with Neon, Pinecone, Gemini, and env isolation | Bonus 3, ADR-06..07 | P2-M08 | `vercel.json`, `.vercelignore`, `specs/phase-2/bonuses/03-vercel-deployment/*` | Live Preview + Prod checks | `TODO` |
 | P2-B04-T01 | P2-B04 | Implement Pinecone hybrid (dense + sparse) search and compare E1 vs dense-only | Bonus 4 | P2-M08 | `copilot/knowledge.py`, `evals/run_phase2.py`, `tests/test_hybrid_search.py` | `test_B04_*` + E1 compare | `TODO` |

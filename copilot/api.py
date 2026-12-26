@@ -6,18 +6,27 @@ while preserving all Phase 1 staff routes unchanged (ADR-07).
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import BaseModel, Field
 
 from copilot.config import get_model
-from copilot.customer_agent import build_customer_agent, chat_once, check_login, load_customers
+from copilot.customer_agent import (
+    build_customer_agent,
+    chat_once,
+    check_login,
+    load_customers,
+    stream_chat_events,
+)
 from copilot.logs import log_event
 from copilot.repositories import (
     InMemoryRateLimitRepository,
@@ -40,6 +49,29 @@ class LoginRequest(BaseModel):
 class CustomerChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     chat_id: str | None = Field(default=None, max_length=64)
+
+
+def _format_sse(event: str, payload: dict[str, Any]) -> str:
+    """Serialize one Server-Sent Event frame with JSON data."""
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _create_handover_note(ticket_desk: Any, customer_id: str, message: str) -> str:
+    """Detect handover intent, create a ticket if needed, and format the reply note."""
+    handover_reason = detect_handover(message)
+    if handover_reason is None:
+        return ""
+    ticket = ticket_desk.create(
+        customer_id=customer_id,
+        summary=message[:200],
+        reason=handover_reason,
+        category="complaint" if handover_reason in ("safety", "legal") else "other",
+        priority="urgent" if handover_reason == "safety" else "high",
+    )
+    return (
+        f"\n\n[Ticket {ticket['ticket_id']} ({ticket.get('status', 'open')}): "
+        "Our team replies within 24 hours.]"
+    )
 
 
 def _extract_bearer(authorization: str | None) -> str | None:
@@ -149,20 +181,7 @@ def create_customer_router(
             )
 
         chat_id = (payload.chat_id or "").strip() or uuid.uuid4().hex[:8]
-        handover_reason = detect_handover(payload.message)
-        handover_note = ""
-        if handover_reason is not None:
-            ticket = ticket_desk.create(
-                customer_id=customer_id,
-                summary=payload.message[:200],
-                reason=handover_reason,
-                category="complaint" if handover_reason in ("safety", "legal") else "other",
-                priority="urgent" if handover_reason == "safety" else "high",
-            )
-            handover_note = (
-                f"\n\n[Ticket {ticket['ticket_id']} ({ticket.get('status', 'open')}): "
-                "Our team replies within 24 hours.]"
-            )
+        handover_note = _create_handover_note(ticket_desk, customer_id, payload.message)
         try:
             reply = chat_once(
                 _get_agent(),
@@ -185,6 +204,53 @@ def create_customer_router(
                 error_type=type(exc).__name__,
             )
             raise HTTPException(status_code=500, detail=_SAFE_CHAT_ERROR) from exc
+
+    @router.post("/chat/stream")
+    def api_chat_stream(
+        payload: CustomerChatRequest,
+        authorization: str | None = Header(default=None),
+    ) -> StreamingResponse:
+        customer_id, _token = _require_customer(authorization)
+        if not rate_limits.allow_message(customer_id, limit=msg_limit):
+            log_event(lp, "rate_limited", level="WARN", customer_id=customer_id, reason="messages")
+            raise HTTPException(
+                status_code=429,
+                detail="Too many messages sent recently. Please wait a few minutes and try again.",
+            )
+
+        chat_id = (payload.chat_id or "").strip() or uuid.uuid4().hex[:8]
+        handover_note = _create_handover_note(ticket_desk, customer_id, payload.message)
+
+        def _event_stream() -> Iterator[str]:
+            try:
+                for event_name, event_payload in stream_chat_events(
+                    _get_agent(),
+                    customer_id=customer_id,
+                    chat_id=chat_id,
+                    message=payload.message,
+                    handover_note=handover_note,
+                    log_path=lp,
+                ):
+                    yield _format_sse(event_name, event_payload)
+            except Exception as exc:
+                log_event(
+                    lp,
+                    "customer_api_error",
+                    level="ERROR",
+                    customer_id=customer_id,
+                    error_type=type(exc).__name__,
+                )
+                yield _format_sse("error", {"detail": _SAFE_CHAT_ERROR})
+
+        return StreamingResponse(
+            _event_stream(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache, no-transform",
+                "X-Accel-Buffering": "no",
+                "Connection": "keep-alive",
+            },
+        )
 
     @router.get("/tickets")
     def api_tickets(authorization: str | None = Header(default=None)) -> dict[str, list[dict[str, Any]]]:

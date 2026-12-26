@@ -1,4 +1,4 @@
-# QuickBasket Support Copilot 
+# QuickBasket Support Copilot  
 
 AI-powered customer support copilot for **QuickBasket** (Karachi online grocery and home store), built with **LangChain 1.x**, **LangGraph**, **Google Gemini**, **FastAPI**, and a responsive vanilla HTML/CSS/JS console. It answers customer inquiries using real store JSON data, enforces deterministic Python refund rules, masks customer PII, and pauses every refund for human staff approval.
 

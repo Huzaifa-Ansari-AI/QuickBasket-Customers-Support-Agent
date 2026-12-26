@@ -122,6 +122,7 @@ class PostgresTicketRepository:
         language: str | None = None,
         internal_note: str = "",
         needs_human: bool = True,
+        due_at: datetime | None = None,
     ) -> dict[str, Any]:
         now = _utc_now(self._clock)
         row = TicketRecord(
@@ -141,6 +142,7 @@ class PostgresTicketRepository:
             refund_reason=refund_reason,
             language=language,
             needs_human=needs_human,
+            due_at=due_at,
             created_at=now,
             updated_at=now,
         )

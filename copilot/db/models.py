@@ -88,6 +88,11 @@ class TicketRecord(Base):
             unique=True,
             postgresql_where=text("status NOT IN ('resolved', 'closed') AND order_id IS NOT NULL"),
         ),
+        Index(
+            "ix_tickets_open_due_at",
+            "due_at",
+            postgresql_where=text("status NOT IN ('resolved', 'closed') AND due_at IS NOT NULL"),
+        ),
     )
 
     ticket_id: Mapped[str] = mapped_column(String(32), primary_key=True)

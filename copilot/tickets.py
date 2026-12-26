@@ -244,6 +244,11 @@ class TicketDesk:
     def open_tickets(self) -> list[dict[str, Any]]:
         return self.repository.open_tickets()
 
+    def all_tickets(self) -> list[dict[str, Any]]:
+        if hasattr(self.repository, "all_tickets"):
+            return self.repository.all_tickets()
+        return self.repository.open_tickets()
+
     def set_status(self, ticket_id: str, new_status: str) -> dict[str, Any]:
         if new_status not in STATUSES:
             raise ValueError(f"Invalid ticket status '{new_status}'.")

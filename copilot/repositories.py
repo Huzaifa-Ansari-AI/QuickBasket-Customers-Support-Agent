@@ -176,6 +176,9 @@ class InMemoryTicketRepository:
     def open_tickets(self) -> list[dict[str, Any]]:
         return [dict(t) for t in self._tickets if t["status"] not in ("resolved", "closed")]
 
+    def all_tickets(self) -> list[dict[str, Any]]:
+        return [dict(t) for t in self._tickets]
+
     def find_open_by_order(self, customer_id: str, order_id: str) -> dict[str, Any] | None:
         for t in self._tickets:
             if (

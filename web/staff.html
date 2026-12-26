@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBasket — Staff Portal</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section id="staff-login-view" class="card login-card" aria-labelledby="staff-login-heading">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">QB</span>
+          <div>
+            <h1 id="staff-login-heading">QuickBasket Staff Portal</h1>
+            <p class="subtitle">Sign in to manage customer tickets, replies, and refund reviews.</p>
+          </div>
+        </div>
+
+        <form id="staff-login-form" class="stack" novalidate>
+          <div class="field">
+            <label for="staff-password">Staff password</label>
+            <input
+              id="staff-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter staff password"
+              required
+            />
+          </div>
+          <p id="staff-login-error" class="error-text" role="alert" hidden></p>
+          <button id="staff-login-btn" type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+      </section>
+
+      <section id="staff-app-view" class="staff-grid" hidden>
+        <header class="topbar card">
+          <div class="brand">
+            <span class="brand-badge" aria-hidden="true">QB</span>
+            <div>
+              <h1>Staff Ticket Desk</h1>
+              <p class="subtitle">Review escalations, reply to customers, and decide refunds.</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button id="staff-refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+            <button id="staff-logout-btn" type="button" class="btn btn-ghost">Log out</button>
+          </div>
+        </header>
+
+        <section class="card staff-list-panel" aria-labelledby="staff-tickets-heading">
+          <div class="panel-header">
+            <h2 id="staff-tickets-heading">Tickets</h2>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter tickets by status">
+            <button type="button" class="btn btn-sm filter-btn" data-filter="all" aria-pressed="true">
+              All (<span id="count-all">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm filter-btn" data-filter="pending" aria-pressed="false">
+              Pending (<span id="count-pending">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm filter-btn" data-filter="resolved" aria-pressed="false">
+              Resolved (<span id="count-resolved">0</span>)
+            </button>
+          </div>
+          <div id="staff-ticket-list" class="tickets-list" aria-live="polite">
+            <p class="empty-state">No tickets loaded.</p>
+          </div>
+        </section>
+
+        <section class="card staff-detail-panel" aria-labelledby="detail-heading">
+          <p id="staff-status-banner" class="ticket-banner" role="status" aria-live="polite" hidden></p>
+          <p id="staff-action-error" class="error-text" role="alert" hidden></p>
+
+          <div id="detail-empty" class="empty-state">Select a ticket to view details and take action.</div>
+
+          <div id="detail-content" hidden>
+            <div class="panel-header">
+              <h2 id="detail-heading">Ticket Details</h2>
+              <span id="detail-status-badge" class="ticket-status"></span>
+            </div>
+
+            <dl id="detail-meta" class="detail-meta"></dl>
+
+            <div class="detail-section">
+              <h3>Summary</h3>
+              <p id="detail-summary"></p>
+            </div>
+
+            <div class="detail-section">
+              <h3>Internal Notes</h3>
+              <div id="detail-notes" class="notes-list"></div>
+            </div>
+
+            <form id="staff-reply-form" class="detail-section stack" novalidate>
+              <label for="staff-reply-input">Customer reply</label>
+              <textarea
+                id="staff-reply-input"
+                rows="3"
+                maxlength="2000"
+                placeholder="Write a reply visible to the customer..."
+                required
+              ></textarea>
+              <button type="submit" class="btn btn-primary btn-sm">Send reply</button>
+            </form>
+
+            <form id="staff-status-form" class="detail-section row-form" novalidate>
+              <div class="field grow">
+                <label for="staff-status-select">Change status</label>
+                <select id="staff-status-select"></select>
+              </div>
+              <button id="staff-status-btn" type="submit" class="btn btn-secondary btn-sm">Update status</button>
+            </form>
+
+            <div id="refund-review-panel" class="detail-section refund-panel" hidden>
+              <h3>Refund Review</h3>
+              <p id="refund-review-info" class="subtitle"></p>
+              <div class="refund-actions">
+                <button id="staff-approve-btn" type="button" class="btn btn-primary btn-sm">Approve refund</button>
+              </div>
+              <form id="staff-reject-form" class="stack" novalidate>
+                <label for="staff-reject-reason">Rejection reason</label>
+                <input
+                  id="staff-reject-reason"
+                  type="text"
+                  maxlength="500"
+                  placeholder="Required when rejecting a refund"
+                />
+                <button type="submit" class="btn btn-danger btn-sm">Reject refund</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="staff.js" defer></script>
+  </body>
+</html>

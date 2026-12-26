@@ -153,7 +153,25 @@ class PostgresTicketRepository:
     def get(self, ticket_id: str) -> dict[str, Any] | None:
         with self._session_factory() as db:
             row = db.get(TicketRecord, ticket_id)
-            return _ticket_to_dict(row) if row is not None else None
+            if row is None:
+                return None
+            out = _ticket_to_dict(row)
+            note_stmt = (
+                select(TicketNoteRecord)
+                .where(TicketNoteRecord.ticket_id == ticket_id)
+                .order_by(TicketNoteRecord.created_at.asc())
+            )
+            out["notes"] = [
+                {
+                    "id": n.id,
+                    "ticket_id": n.ticket_id,
+                    "author_type": n.author_type,
+                    "body": n.body,
+                    "created_at": n.created_at.isoformat(),
+                }
+                for n in db.scalars(note_stmt).all()
+            ]
+            return out
 
     def for_customer(self, customer_id: str) -> list[dict[str, Any]]:
         with self._session_factory() as db:
@@ -171,6 +189,11 @@ class PostgresTicketRepository:
                 .where(TicketRecord.status.notin_(("resolved", "closed")))
                 .order_by(TicketRecord.created_at.asc())
             )
+            return [_ticket_to_dict(r) for r in db.scalars(stmt).all()]
+
+    def all_tickets(self) -> list[dict[str, Any]]:
+        with self._session_factory() as db:
+            stmt = select(TicketRecord).order_by(TicketRecord.created_at.desc())
             return [_ticket_to_dict(r) for r in db.scalars(stmt).all()]
 
     def find_open_by_order(self, customer_id: str, order_id: str) -> dict[str, Any] | None:

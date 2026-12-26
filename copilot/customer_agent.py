@@ -255,6 +255,7 @@ def build_customer_agent(
                 order_id=norm_oid,
                 sku=sku,
                 amount=amount,
+                refund_reason=reason,
             )
             tid = ticket["ticket_id"]
         else:

@@ -346,3 +346,143 @@ button:focus-visible {
     transition: none;
   }
 }
+
+/* Staff Web Portal (P2-B02) */
+input[type="password"],
+textarea,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--text);
+  background: #ffffff;
+}
+
+input[type="password"]:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(15, 122, 83, 0.35);
+  outline-offset: 2px;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.staff-list-panel,
+.staff-detail-panel {
+  padding: 16px;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.filter-btn {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.ticket-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.ticket-btn.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.detail-meta {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 6px 12px;
+  font-size: 0.9rem;
+  margin: 12px 0;
+}
+
+.detail-meta dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.detail-meta dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.detail-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note-item {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f5f7f6;
+  font-size: 0.86rem;
+}
+
+.row-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1 1 200px;
+}
+
+.refund-panel {
+  background: #fff9eb;
+  border: 1px solid #f5d487;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.refund-actions {
+  margin: 10px 0;
+}
+
+@media (max-width: 780px) {
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+}

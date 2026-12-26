@@ -10,10 +10,15 @@ __pycache__/
 .pytest_cache/
 logs/
 
-# Non-runtime docs, specs, tests, and evals
+# Non-runtime docs, specs, tests, migrations, and evals
 tests/
 specs/
 evals/
+migrations/
+alembic.ini
+/db/
+/qdrant_data/
+04.5-QuickBasket-Phase2/
 .github/
 AGENTS.md
 CLIENT-BRIEF.md

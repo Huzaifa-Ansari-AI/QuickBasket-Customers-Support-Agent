@@ -4,7 +4,7 @@
   "functions": {
     "api/main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{tests/**,specs/**,evals/**,.github/**,.venv/**,logs/**,**/__pycache__/**,**/*.pyc,.pytest_cache/**,CLIENT-BRIEF.md,TECH-REQUIREMENTS.md,AGENTS.md,README.md}"
+      "excludeFiles": "{tests/**,specs/**,evals/**,.github/**,.venv/**,logs/**,migrations/**,alembic.ini,04.5-QuickBasket-Phase2/**,**/__pycache__/**,**/*.pyc,.pytest_cache/**,CLIENT-BRIEF.md,TECH-REQUIREMENTS.md,AGENTS.md,README.md}"
     }
   }
 }

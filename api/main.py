@@ -18,10 +18,150 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from api.runtime import CopilotRuntime
 from api.schemas import ApproveRequest, ChatRequest, ChatResponse, TriageRequest
 from copilot.api import create_customer_router
+from copilot.config import (
+    get_embeddings,
+    get_pinecone_index,
+    get_pinecone_namespace,
+    store_today,
+)
+from copilot.customer_agent import load_customers
+from copilot.db.repositories import (
+    PostgresRateLimitRepository,
+    PostgresRefundRepository,
+    PostgresSessionRepository,
+    PostgresTicketRepository,
+)
+from copilot.db.session import get_runtime_session_factory
+from copilot.knowledge import HelpSearch
 from copilot.logs import log_event
 from copilot.safety import mask_pii
 from copilot.store import Store
+from copilot.tickets import TicketDesk
 from copilot.triage import TicketTriage, triage_message
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_DEFAULT_DATA_DIR = _REPO_ROOT / "data"
+
+
+class LazyHelpSearch:
+    """Defer Pinecone and embedding client construction until the first search call."""
+
+    def __init__(self, factory: Any) -> None:
+        self._factory = factory
+        self._instance: Any | None = None
+
+    def _get(self) -> Any:
+        if self._instance is None:
+            self._instance = self._factory()
+        return self._instance
+
+    def search(self, query: str) -> dict[str, Any]:
+        return self._get().search(query)
+
+
+def _build_postgres_checkpointer(database_url: str) -> Any | None:
+    """Build a lazy PostgresSaver backed by a small pooled psycopg3 connection pool."""
+    try:
+        from langgraph.checkpoint.postgres import PostgresSaver
+        from psycopg.rows import dict_row
+        from psycopg_pool import ConnectionPool
+
+        raw_url = database_url.replace("postgresql+psycopg://", "postgresql://", 1)
+        pool = ConnectionPool(
+            conninfo=raw_url,
+            min_size=0,
+            max_size=2,
+            open=True,
+            kwargs={"autocommit": True, "row_factory": dict_row},
+        )
+        return PostgresSaver(pool)
+    except Exception as exc:
+        print(
+            json.dumps(
+                {
+                    "event": "checkpointer_init_warning",
+                    "level": "WARN",
+                    "error_type": type(exc).__name__,
+                }
+            ),
+            file=sys.stderr,
+            flush=True,
+        )
+        return None
+
+
+def build_phase2_dependencies(
+    *,
+    store: Store,
+    log_path: str | Path,
+    data_dir: Path = _DEFAULT_DATA_DIR,
+    use_live_services: bool = True,
+) -> dict[str, Any]:
+    """Assemble Phase 2 customer router dependencies without cold-start migrations or wipes."""
+    customers_file = data_dir / "customers.json"
+    customers = load_customers(customers_file) if customers_file.exists() else None
+
+    deps: dict[str, Any] = {
+        "store": store,
+        "desk": None,
+        "search": None,
+        "customers": customers,
+        "session_repo": None,
+        "staff_session_repo": None,
+        "rate_limit_repo": None,
+        "checkpointer": None,
+    }
+    if not use_live_services:
+        return deps
+
+    db_url = os.getenv("DATABASE_URL", "").strip()
+    if db_url:
+        try:
+            session_factory = get_runtime_session_factory()
+            deps["session_repo"] = PostgresSessionRepository(session_factory)
+            deps["staff_session_repo"] = PostgresSessionRepository(session_factory)
+            deps["rate_limit_repo"] = PostgresRateLimitRepository(session_factory)
+            deps["desk"] = TicketDesk(
+                repository=PostgresTicketRepository(session_factory),
+                log_path=log_path,
+            )
+            deps["store"] = Store(
+                data_dir=data_dir,
+                today=store_today(),
+                repository=PostgresRefundRepository(session_factory),
+            )
+            deps["checkpointer"] = _build_postgres_checkpointer(db_url)
+        except Exception as exc:
+            print(
+                json.dumps(
+                    {
+                        "event": "phase2_db_init_warning",
+                        "level": "WARN",
+                        "error_type": type(exc).__name__,
+                    }
+                ),
+                file=sys.stderr,
+                flush=True,
+            )
+
+    if os.getenv("PINECONE_API_KEY", "").strip() and os.getenv("GOOGLE_API_KEY", "").strip():
+        min_score_raw = os.getenv("MIN_SCORE", "0.6").strip() or "0.6"
+        try:
+            min_score = float(min_score_raw)
+        except ValueError:
+            min_score = 0.6
+
+        def _make_search() -> HelpSearch:
+            return HelpSearch(
+                index=get_pinecone_index(),
+                embeddings=get_embeddings(),
+                namespace=get_pinecone_namespace(),
+                min_score=min_score,
+            )
+
+        deps["search"] = LazyHelpSearch(_make_search)
+
+    return deps
 
 _SAFE_INTERNAL_ERROR = "An internal error occurred while processing the request."
 _PROVIDER_STATUS_RE = re.compile(r"\b(400|401|402|403|404|408|429|500|502|503|504)\b")
@@ -201,10 +341,23 @@ def create_app(
         return runtime.summary()
 
     # Mount Phase 2 customer API under /api/* before the '/' static UI mount (ADR-07).
+    phase2_deps = build_phase2_dependencies(
+        store=runtime.store,
+        log_path=runtime.log_path,
+        data_dir=_DEFAULT_DATA_DIR,
+        use_live_services=model is None,
+    )
     application.include_router(
         create_customer_router(
             model=model,
-            store=runtime.store,
+            store=phase2_deps["store"],
+            desk=phase2_deps["desk"],
+            search=phase2_deps["search"],
+            customers=phase2_deps["customers"],
+            session_repo=phase2_deps["session_repo"],
+            staff_session_repo=phase2_deps["staff_session_repo"],
+            rate_limit_repo=phase2_deps["rate_limit_repo"],
+            checkpointer=phase2_deps["checkpointer"],
             log_path=runtime.log_path,
         )
     )

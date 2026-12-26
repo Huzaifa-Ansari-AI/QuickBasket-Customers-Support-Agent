@@ -175,7 +175,7 @@
 | P2-B04 | Bonus 4: Pinecone Hybrid Search | `bonus/phase2-hybrid-search` | `specs/phase-2/bonuses/04-hybrid-search/` | P2-M08 | `DONE` |
 | P2-B05 | Bonus 5: Ticket Response-Time Targets (SLA) | `bonus/phase2-ticket-sla` | `specs/phase-2/bonuses/05-ticket-sla/` | P2-M08 | `DONE` |
 | P2-B06 | Bonus 6: LangSmith Tracing | `bonus/phase2-langsmith` | `specs/phase-2/bonuses/06-langsmith/` | P2-M08 | `TODO` |
-| P2-M09 | Final Phase 2 Docs, Audit & Submission | `docs/readme-phase-2` | `specs/phase-2/09-final-audit/` | P2-M00..M08, P2-B01..B06 | `TODO` |
+| P2-M09 | Final Phase 2 Docs, Audit & Submission | `docs/readme-phase-2` | `specs/phase-2/09-final-audit/` | P2-M00..M08, P2-B01..B06 | `IN_PROGRESS` |
 
 ### Phase 2 Task Breakdown
 | Task ID | Milestone | Title | Rules | Dependencies | Expected Files | Tests | Status |
@@ -205,4 +205,4 @@
 | P2-B04-T01 | P2-B04 | Implement Pinecone hybrid (dense + sparse) search and compare E1 vs dense-only | Bonus 4 | P2-M08 | `copilot/knowledge.py`, `evals/run_phase2.py`, `evals/results_phase2_hybrid.md`, `tests/test_hybrid_search.py` | 7 tests (`test_B04_*`) + offline E1 compare | `DONE` |
 | P2-B05-T01 | P2-B05 | Add UTC SLA `due_at` targets (`1h`/`4h`/`24h`/`48h`) and sort overdue tickets first | Bonus 5 | P2-M08 | `copilot/tickets.py`, `copilot/repositories.py`, `copilot/db/repositories.py`, `copilot/db/models.py`, `copilot/api.py`, `migrations/versions/0002_ticket_sla_index.py`, `tests/test_ticket_sla.py` | 6 tests (`test_B05_*`) | `DONE` |
 | P2-B06-T01 | P2-B06 | Configure sanitized LangSmith tracing & record search/handover/blocked-attack trace evidence | Bonus 6 | P2-M08 | `copilot/config.py`, `specs/phase-2/bonuses/06-langsmith/evidence.md`, `tests/test_phase2_tracing.py` | `test_B06_*` | `TODO` |
-| P2-M09-T01 | P2-M09 | Update `README.md`, run full secret scan (`AIza`, `PINECONE_API_KEY`, `DATABASE_URL`, tokens), fresh-clone test & Phase 2 answer-sheet checklist | Final Audit | P2-M00..M08, P2-B01..B06 | `README.md`, `specs/phase-2/09-final-audit/*`, `specs/task.md` | Full unit + integration + scan | `TODO` |
+| P2-M09-T01 | P2-M09 | Update `README.md`, run full secret scan (`AIza`, `PINECONE_API_KEY`, `DATABASE_URL`, tokens), fresh-clone test & Phase 2 answer-sheet checklist | Final Audit | P2-M00..M08, P2-B01..B06 | `README.md`, `specs/phase-2/09-final-audit/submission-checklist.md`, `specs/task.md` | 187 offline tests + scan clean; `P2-B06`/live/docx pending | `IN_PROGRESS` |

@@ -52,12 +52,37 @@
     target.hidden = false;
   }
 
-  function setBusy(busy) {
+  function setBusy(busy, statusText = "QuickBasket is typing...") {
     state.busy = busy;
     el.sendBtn.disabled = busy;
     el.humanBtn.disabled = busy;
     el.messageInput.disabled = busy;
+    el.typing.textContent = statusText;
     el.typing.hidden = !busy;
+  }
+
+  function setStatus(statusText) {
+    if (!state.busy) return;
+    el.typing.textContent = statusText;
+    el.typing.hidden = false;
+  }
+
+  function parseSseChunk(block) {
+    let eventName = "message";
+    const dataLines = [];
+    for (const line of block.split("\n")) {
+      if (line.startsWith("event:")) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+    if (dataLines.length === 0) return null;
+    try {
+      return { eventName, payload: JSON.parse(dataLines.join("\n")) };
+    } catch (_err) {
+      return null;
+    }
   }
 
   function saveSession() {
@@ -144,9 +169,7 @@
   }
 
   function resetChatMessages() {
-    while (el.messages.firstChild) {
-      el.messages.removeChild(el.messages.firstChild);
-    }
+    el.messages.replaceChildren();
     el.ticketBanner.hidden = true;
     showError(el.chatError, "");
     appendBubble(
@@ -156,9 +179,7 @@
   }
 
   function renderTickets(tickets) {
-    while (el.ticketsList.firstChild) {
-      el.ticketsList.removeChild(el.ticketsList.firstChild);
-    }
+    el.ticketsList.replaceChildren();
     if (!Array.isArray(tickets) || tickets.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
@@ -215,15 +236,41 @@
     }
   }
 
+  async function sendMessageFallback(cleaned) {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${state.token}`,
+      },
+      body: JSON.stringify({ message: cleaned, chat_id: state.chatId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      clearSession();
+      renderView();
+      showError(el.loginError, "Your session expired. Please sign in again.");
+      return;
+    }
+    if (!res.ok) {
+      showError(el.chatError, data.detail || "Could not send message. Please try again.");
+      el.messageInput.value = cleaned;
+      return;
+    }
+    appendBubble("assistant", data.reply || "I did not get a response.");
+    el.messageInput.value = "";
+    await fetchTickets();
+  }
+
   async function sendMessage(text) {
     const cleaned = String(text || "").trim();
     if (!cleaned || state.busy) return;
 
     showError(el.chatError, "");
     appendBubble("user", cleaned);
-    setBusy(true);
+    setBusy(true, "QuickBasket is typing...");
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch("/api/chat/stream", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -231,20 +278,67 @@
         },
         body: JSON.stringify({ message: cleaned, chat_id: state.chatId }),
       });
-      const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
         clearSession();
         renderView();
         showError(el.loginError, "Your session expired. Please sign in again.");
         return;
       }
+      if (res.status === 404 || res.status === 405 || !res.body) {
+        await sendMessageFallback(cleaned);
+        return;
+      }
       if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
         showError(el.chatError, data.detail || "Could not send message. Please try again.");
         el.messageInput.value = cleaned;
         return;
       }
-      appendBubble("assistant", data.reply || "I did not get a response.");
-      el.messageInput.value = "";
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let receivedFinal = false;
+
+      const handleBlock = (block) => {
+        const parsed = parseSseChunk(block);
+        if (!parsed) return;
+        if (parsed.eventName === "status" && parsed.payload.message) {
+          setStatus(String(parsed.payload.message));
+        } else if (parsed.eventName === "final") {
+          receivedFinal = true;
+          appendBubble("assistant", parsed.payload.reply || "I did not get a response.");
+          el.messageInput.value = "";
+        } else if (parsed.eventName === "error") {
+          receivedFinal = true;
+          showError(
+            el.chatError,
+            parsed.payload.detail || "Could not send message. Please try again."
+          );
+          el.messageInput.value = cleaned;
+        }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true }).replaceAll("\r\n", "\n");
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() || "";
+        for (const block of parts) {
+          handleBlock(block);
+        }
+      }
+      buffer += decoder.decode().replaceAll("\r\n", "\n");
+      if (buffer.trim()) {
+        handleBlock(buffer);
+      }
+
+      if (!receivedFinal) {
+        showError(el.chatError, "Connection ended before a reply arrived. Please try again.");
+        el.messageInput.value = cleaned;
+        return;
+      }
       await fetchTickets();
     } catch (_err) {
       showError(el.chatError, "Network error. Please check your connection and try again.");

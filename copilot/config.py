@@ -19,17 +19,38 @@ def store_today() -> str:
     return value or "2026-12-21"
 
 
-def configure_tracing() -> bool:
+def configure_tracing(*, default_project: str = "quickbasket-copilot") -> bool:
     """Normalize LangSmith tracing env vars safely without leaking or failing when unconfigured."""
     tracing_raw = os.getenv("LANGSMITH_TRACING", "").strip().lower()
     api_key = os.getenv("LANGSMITH_API_KEY", "").strip()
     if tracing_raw == "true" and api_key:
         if not os.getenv("LANGSMITH_PROJECT", "").strip():
-            os.environ["LANGSMITH_PROJECT"] = "quickbasket-copilot"
+            os.environ["LANGSMITH_PROJECT"] = default_project
         return True
     if tracing_raw == "true" and not api_key:
         os.environ["LANGSMITH_TRACING"] = "false"
     return False
+
+
+def tracing_metadata(
+    customer_id: str,
+    chat_id: str,
+    *,
+    event: str | None = None,
+) -> dict[str, str]:
+    """Return PII-masked, secret-free LangSmith run metadata for Phase 2 traces (P2-B06)."""
+    from copilot.safety import mask_pii
+
+    safe_cid = mask_pii((customer_id or "").strip())
+    safe_chat = mask_pii((chat_id or "").strip())
+    meta: dict[str, str] = {
+        "phase": "phase-2",
+        "customer_id": safe_cid,
+        "thread_id": f"{safe_cid}:{safe_chat}",
+    }
+    if event:
+        meta["event"] = mask_pii(event.strip())
+    return meta
 
 
 def get_model() -> BaseChatModel:

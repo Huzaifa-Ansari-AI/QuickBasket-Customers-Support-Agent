@@ -21,6 +21,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from copilot.agent import _extract_text
+from copilot.config import tracing_metadata
 from copilot.logs import log_event
 from copilot.repositories import InMemoryRateLimitRepository, RateLimitRepository
 from copilot.safety import CANARY_TOKEN, G3_REFUSAL_MESSAGE, check_input, mask_pii
@@ -405,7 +406,11 @@ def chat_once(
     ctx = CustomerContext(customer_id=customer_id, chat_id=chat_id)
     result = agent.invoke(
         {"messages": [HumanMessage(content=message)]},
-        config={"configurable": {"thread_id": thread_id}},
+        config={
+            "configurable": {"thread_id": thread_id},
+            "metadata": tracing_metadata(customer_id, chat_id, event="customer_chat"),
+            "tags": ["phase-2", "customer-agent"],
+        },
         context=ctx,
     )
     reply_text = ""
@@ -475,7 +480,11 @@ def stream_chat_events(
 
     for update in agent.stream(
         {"messages": [HumanMessage(content=message)]},
-        config={"configurable": {"thread_id": thread_id}},
+        config={
+            "configurable": {"thread_id": thread_id},
+            "metadata": tracing_metadata(customer_id, chat_id, event="customer_chat_stream"),
+            "tags": ["phase-2", "customer-agent", "stream"],
+        },
         context=ctx,
         stream_mode="updates",
     ):
